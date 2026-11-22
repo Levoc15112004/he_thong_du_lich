@@ -54,7 +54,7 @@ return [
         'password' => env('VIETQR_PASSWORD') ?: 'Y3VzdG9tZXItd2FuZGVydGVzdC11c2VyMjY3MjM=',
         'bank_id' => env('VIETQR_BANK_ID') ?: 'MB',
         'account_no' => env('VIETQR_ACCOUNT_NO') ?: '151515112004',
-        'account_name' => env('VIETQR_ACCOUNT_NAME') ?: 'LE THI VOC',
+        'account_name' => env('VIETQR_ACCOUNT_NAME') ?: 'CONG TY DU LICH WANDERLUST',
         'allow_test_pay' => env('VIETQR_ALLOW_TEST_PAY', false),
     ],
 ];

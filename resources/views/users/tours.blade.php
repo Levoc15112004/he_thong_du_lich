@@ -1,6 +1,6 @@
 @extends('users.master')
 
-@section('meta_title', 'Tất Cả 200+ Tour Du Lịch Việt Nam Uy Tín & Giá Tốt 2026 | WanderVibe')
+@section('meta_title', 'Tất Cả 200+ Tour Du Lịch Việt Nam Uy Tín & Giá Tốt 2026 | Wanderlust')
 @section('meta_description', 'Khám phá hơn 200+ tour du lịch trọn gói cao cấp và tiết kiệm khắp Việt Nam: Hạ Long, Sapa, Đà Nẵng, Hội An, Phú Quốc, Đà Lạt. Đặt ngay nhận ưu đãi đến 20%.')
 @section('canonical', route('user.tours'))
 
@@ -25,6 +25,24 @@
     </section>
 
     <main class="max-w-7xl mx-auto px-6 pb-24">
+        {{-- DANH SÁCH CATEGORY TABS (Tất cả hành trình, Biển đảo, Vùng núi, Văn hoá, Sinh thái...) --}}
+        <div class="mt-8 mb-6 flex justify-center">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700 shadow-sm inline-flex flex-wrap justify-center gap-2">
+                <a href="{{ route('user.tours') }}"
+                   class="cate-pill px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors bg-[#b85e3a] text-white shadow-xs">
+                   Tất cả hành trình
+                </a>
+                @if(isset($categories))
+                    @foreach ($categories as $cate)
+                        <a href="{{ route('user.category', $cate->id) }}"
+                           class="cate-pill px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-slate-700">
+                            {{ $cate->name }}
+                        </a>
+                    @endforeach
+                @endif
+            </div>
+        </div>
+
         {{-- THANH TÌM KIẾM & BỘ LỌC --}}
         <div class="mt-8 mb-10 bg-white dark:bg-[#1a1e22] rounded-2xl border border-[#e8e3d8] dark:border-[#2b3239] p-4 sm:p-6 shadow-sm">
             <form action="{{ route('user.tours') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">

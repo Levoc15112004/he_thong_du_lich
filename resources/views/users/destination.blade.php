@@ -1,5 +1,9 @@
 @extends('users.master')
 
+@section('meta_title', 'Tour Du Lịch ' . $location . ' Trọn Gói Giá Tốt 2026 | Wanderlust')
+@section('meta_description', 'Khám phá các tour du lịch ' . $location . ' khởi hành hàng tuần cùng Wanderlust. Đặt tour an toàn, giá ưu đãi, trải nghiệm đáng nhớ.')
+@section('canonical', route('user.destination', $location))
+
 @section('home')
 
 
@@ -15,12 +19,49 @@
                 Khám Phá {{ $location }}
             </h1>
             <p class="text-slate-600 dark:text-slate-300 font-normal text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Tìm thấy {{ $tours->total() }} hành trình du lịch trọn gói lý tưởng đưa bạn khám phá trọn vẹn vẻ đẹp {{ $location }}.
+                Tìm thấy {{ $tours->total() }} hành trình du lịch trọn gói lý tưởng đưa bạn khám phá trọn vẹn vẻ đẹp {{ $location }} cùng Wanderlust.
             </p>
         </div>
     </section>
 
     <main class="max-w-7xl mx-auto px-6 pb-24">
+        {{-- THANH TÌM KIẾM & BỘ LỌC --}}
+        <div class="mt-8 mb-10 bg-white dark:bg-[#1a1e22] rounded-2xl border border-[#e8e3d8] dark:border-[#2b3239] p-4 sm:p-6 shadow-sm">
+            <form action="{{ route('user.destination', $location) }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div class="lg:col-span-6">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Từ khóa tìm kiếm</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" name="keyword" value="{{ request('keyword') }}"
+                            placeholder="Tìm kiếm tour {{ $location }}, điểm khởi hành..."
+                            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-[#b85e3a]">
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Mức giá</label>
+                    <select name="price_range" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-[#b85e3a]">
+                        <option value="">Mọi mức giá</option>
+                        <option value="under_3m" {{ request('price_range') === 'under_3m' ? 'selected' : '' }}>Dưới 3 triệu</option>
+                        <option value="3m_5m" {{ request('price_range') === '3m_5m' ? 'selected' : '' }}>3 - 5 triệu</option>
+                        <option value="5m_8m" {{ request('price_range') === '5m_8m' ? 'selected' : '' }}>5 - 8 triệu</option>
+                        <option value="over_8m" {{ request('price_range') === 'over_8m' ? 'selected' : '' }}>Trên 8 triệu</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3 flex items-center gap-2">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[#b85e3a] hover:bg-[#a34c2a] text-white font-bold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-filter text-xs"></i> Tìm kiếm
+                    </button>
+                    @if(request()->anyFilled(['keyword', 'price_range', 'sort']))
+                        <a href="{{ route('user.destination', $location) }}" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition-colors" title="Đặt lại bộ lọc">
+                            Xóa
+                        </a>
+                    @endif
+                </div>
+            </form>
+        </div>
+
         {{-- Lưới hiển thị tour --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             @forelse ($tours as $tour)

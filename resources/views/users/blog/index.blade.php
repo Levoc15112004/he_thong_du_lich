@@ -15,7 +15,7 @@
                 Nhật Ký Hành Trình Du Lịch
             </h1>
             <p class="text-slate-600 dark:text-slate-300 font-normal text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Khám phá những câu chuyện, kinh nghiệm thực tế và nguồn cảm hứng bất tận cho chuyến đi tiếp theo của bạn cùng WanderVibe.
+                Khám phá những câu chuyện, kinh nghiệm thực tế và nguồn cảm hứng bất tận cho chuyến đi tiếp theo của bạn cùng Wanderlust.
             </p>
         </div>
     </section>
@@ -39,7 +39,7 @@
                             {{ $featuredBlog->title }}
                         </h2>
                         <div class="flex items-center gap-6 text-slate-300 text-sm font-bold  ">
-                            <span class="flex items-center gap-2"><i class="far fa-user text-orange-400"></i> {{ $featuredBlog->author ?? 'WanderVibe Team' }}</span>
+                            <span class="flex items-center gap-2"><i class="far fa-user text-orange-400"></i> {{ $featuredBlog->author ?? 'Wanderlust Team' }}</span>
                             <span class="flex items-center gap-2"><i class="far fa-calendar text-[#cf8a6e]"></i> {{ $featuredBlog->created_at->format('d/m/Y') }}</span>
                             <span class="flex items-center gap-2"><i class="far fa-eye text-[#cf8a6e]"></i> {{ $featuredBlog->views ?? 0 }}</span>
                         </div>

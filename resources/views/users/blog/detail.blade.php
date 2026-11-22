@@ -24,7 +24,7 @@
                 <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400 text-sm">
                     <img src="https://i.pravatar.cc/150?u={{ $blog->id }}"
                          class="w-8 h-8 rounded-full shadow-xs">
-                    <span class="font-bold text-slate-900 dark:text-white">WanderVibe Editor</span>
+                    <span class="font-bold text-slate-900 dark:text-white">Wanderlust Editor</span>
 
                     <span>•</span>
 

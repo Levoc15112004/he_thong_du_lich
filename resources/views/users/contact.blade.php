@@ -9,7 +9,7 @@
         <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
             <div class="stamp-badge mb-6"><i class="fa-solid fa-headset mr-1"></i> Tư Vấn Lữ Hành 24/7</div>
             <h1 class="font-serif mb-4">
-                Kết Nối Với WanderVibe
+                Kết Nối Với Wanderlust
             </h1>
             <p class="text-slate-600 dark:text-slate-300 font-normal text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
                 Chúng tôi luôn sẵn sàng lắng nghe và đồng hành cùng bạn trong mọi chuyến hành trình khám phá thế giới.
@@ -59,8 +59,8 @@
                     </div>
                     <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Email Tư Vấn & Báo Giá</h3>
                     <p class="text-orange-600 dark:text-orange-400 text-xs font-bold font-medium mb-2">Phản hồi trong 10 phút</p>
-                    <a href="mailto:hello@wandervibe.me" class="text-base font-extrabold text-slate-900 dark:text-white hover:text-orange-500 transition-colors block">
-                        hello@wandervibe.me
+                    <a href="mailto:hello@wanderlust.vn" class="text-base font-extrabold text-slate-900 dark:text-white hover:text-orange-500 transition-colors block">
+                        hello@wanderlust.vn
                     </a>
                 </div>
             </div>
@@ -75,7 +75,7 @@
                             Gửi Yêu Cầu <span class="text-transparent bg-clip-text bg-[#b85e3a]">Tư Vấn Tour</span>
                         </h2>
                         <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-8">
-                            Chuyên viên của WanderVibe sẽ liên hệ lại qua SĐT/Zalo trong vòng 10 phút
+                            Chuyên viên của Wanderlust sẽ liên hệ lại qua SĐT/Zalo trong vòng 10 phút
                         </p>
 
                         <form id="contactForm" method="POST" action="{{ route('consultation.send') }}" class="space-y-6">
@@ -148,7 +148,7 @@
         <div class="mt-16 rounded-3xl p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 border border-slate-800 shadow-2xl text-white">
             <div>
                 <h4 class="text-2xl font-extrabold text-white mb-2">
-                    Theo Dõi Hành Trình Cùng <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-rose-400 to-amber-300">WanderVibe</span>
+                    Theo Dõi Hành Trình Cùng <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-rose-400 to-amber-300">Wanderlust</span>
                 </h4>
                 <p class="text-slate-300 text-sm font-medium">Cập nhật những điểm đến mới nhất và ưu đãi độc quyền hàng ngày.</p>
             </div>
@@ -203,7 +203,7 @@
                     const data = await res.json();
                     if (res.ok && data.success) {
                         if (formStatus) {
-                            formStatus.innerHTML = '<i class="fa-solid fa-circle-check text-base mr-1.5"></i> ' + (data.message || 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. Chuyên viên WanderVibe sẽ liên hệ lại qua SĐT/Zalo trong ít phút!');
+                            formStatus.innerHTML = '<i class="fa-solid fa-circle-check text-base mr-1.5"></i> ' + (data.message || 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. Chuyên viên Wanderlust sẽ liên hệ lại qua SĐT/Zalo trong ít phút!');
                             formStatus.className = 'block p-4 rounded-xl text-xs sm:text-sm font-semibold bg-orange-50 dark:bg-orange-950/80 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 animate-fade-in';
                         }
                         form.reset();

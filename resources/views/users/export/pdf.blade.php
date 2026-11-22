@@ -102,7 +102,7 @@
     {{-- HEADER --}}
     <div class="header">
         <div>
-            <img class="logo">WanderVibe</div>
+            <img class="logo">Wanderlust</div>
             <p>Website du lịch uy tín</p>
         </div>
 
@@ -177,8 +177,8 @@
 
     {{-- FOOTER --}}
     <div class="footer">
-        Cảm ơn quý khách đã sử dụng dịch vụ của <strong>WanderVibe</strong> ✈️ <br>
-        Hotline: 1900 888 999 | Email: hello@wandervibe.me
+        Cảm ơn quý khách đã sử dụng dịch vụ của <strong>Wanderlust</strong> ✈️ <br>
+        Hotline: 1900 888 999 | Email: hello@wanderlust.vn
     </div>
 
 </div>

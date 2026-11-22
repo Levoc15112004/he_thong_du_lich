@@ -8,13 +8,13 @@ on:
 
 jobs:
   ping:
-    name: Ping WanderVibe Server
+    name: Ping Wanderlust Server
     runs-stay: false
     runs-on: ubuntu-latest
     steps:
       - name: Send HTTP Ping Request
         run: |
-          TARGET_URL="${{ secrets.RENDER_APP_URL || 'https://wandervibe.me/ping' }}"
+          TARGET_URL="${{ secrets.RENDER_APP_URL || 'https://wanderlust.vn/ping' }}"
           echo "Pinging $TARGET_URL at $(date -u)"
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$TARGET_URL")
           echo "Response HTTP status: $STATUS"

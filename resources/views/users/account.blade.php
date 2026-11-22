@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WanderVibe - Đăng Nhập / Đăng Ký</title>
+    <title>Wanderlust - Đăng Nhập / Đăng Ký</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +113,7 @@
                         <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-lg flex items-center justify-center border border-white/20 shadow-xl">
                             <i class="fa-solid fa-compass text-2xl text-[#cf8a6e]"></i>
                         </div>
-                        <span class="text-3xl font-bold tracking-tight">WanderVibe</span>
+                        <span class="text-3xl font-bold tracking-tight">Wanderlust</span>
                     </div>
                     
                     <div id="image-content" class="transition-colors duration-500">
@@ -150,7 +150,7 @@
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-r from-[#b85e3a] to-[#863c20] flex items-center justify-center text-white shadow-lg">
                         <i class="fa-solid fa-compass text-lg"></i>
                     </div>
-                    <span class="text-2xl font-bold tracking-tight text-slate-900">WanderVibe</span>
+                    <span class="text-2xl font-bold tracking-tight text-slate-900">Wanderlust</span>
                 </div>
 
                 <!-- ======== LOGIN SECTION ======== -->
@@ -246,7 +246,7 @@
                 <div id="register-section" class="hidden fade-in">
                     <div class="mb-6 text-left">
                         <h3 class="font-serif text-3xl font-bold text-slate-900 mb-2">Tạo tài khoản</h3>
-                        <p class="text-slate-500 font-medium">Gia nhập cộng đồng WanderVibe ngay hôm nay.</p>
+                        <p class="text-slate-500 font-medium">Gia nhập cộng đồng Wanderlust ngay hôm nay.</p>
                     </div>
 
                     {{-- ALERTS CHO ĐĂNG KÝ --}}

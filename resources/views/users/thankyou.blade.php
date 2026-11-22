@@ -287,7 +287,7 @@
                         Thanh Toán Tiền Cọc <span class="text-gradient">Thành Công!</span>
                     </h1>
                     <p class="text-slate-500 font-medium text-lg max-w-2xl mx-auto">
-                        Cảm ơn bạn đã tin tưởng chọn WanderVibe Travel. Khoản thanh toán cọc 30% đã được ghi nhận vào hệ thống.
+                        Cảm ơn bạn đã tin tưởng chọn Wanderlust Travel. Khoản thanh toán cọc 30% đã được ghi nhận vào hệ thống.
                     </p>
                 @elseif ($isBank)
                     <h1 class="text-3xl md:text-5xl font-extrabold mb-4 text-slate-900 tracking-tight">
@@ -486,7 +486,7 @@
                                     </div>
                                     <div>
                                         <p class="font-bold text-white mb-0.5">Đối soát ngân hàng</p>
-                                        <p class="text-slate-400 leading-relaxed">MB Bank 0909888999 - Cú pháp: WANDERVIBE DH{{ $order->id }}.</p>
+                                        <p class="text-slate-400 leading-relaxed">MB Bank 0909888999 - Cú pháp: WANDERLUST DH{{ $order->id }}.</p>
                                     </div>
                                 </li>
                             @else

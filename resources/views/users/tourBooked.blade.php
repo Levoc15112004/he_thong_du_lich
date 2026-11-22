@@ -308,7 +308,7 @@
                                     <span>
                                         Email:
                                         <span class="font-semibold text-indigo-600">
-                                            hello@wandervibe.me
+                                            hello@wanderlust.vn
                                         </span>
                                     </span>
                                 </div>

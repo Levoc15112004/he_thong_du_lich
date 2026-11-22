@@ -164,7 +164,7 @@
                     <div class="flex items-start gap-3 bg-blue-50/50 p-4 rounded-xl border border-blue-100/50">
                         <i class="fa-solid fa-shield-halved text-blue-500 text-lg mt-0.5"></i>
                         <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
-                            Bằng cách xác nhận thanh toán, bạn đồng ý với <a href="#" class="text-blue-600 font-bold underline decoration-blue-300 underline-offset-2">Quy định & điều khoản</a> của WanderVibe.
+                            Bằng cách xác nhận thanh toán, bạn đồng ý với <a href="#" class="text-blue-600 font-bold underline decoration-blue-300 underline-offset-2">Quy định & điều khoản</a> của Wanderlust.
                         </p>
                     </div>
                 </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WanderVibe - Đăng Nhập Cổng Quản Trị & Điều Hành Tour</title>
+  <title>Wanderlust - Đăng Nhập Cổng Quản Trị & Điều Hành Tour</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -90,7 +90,7 @@
   <div class="fixed inset-0 z-0">
     <img 
       src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=2400&q=85" 
-      alt="WanderVibe Vietnam Background" 
+      alt="Wanderlust Vietnam Background" 
       class="w-full h-full object-cover object-center filter brightness-[0.52] contrast-[1.08] scale-105 transform animate-pulse-soft"
     >
     <!-- Lớp phủ Gradient đa tầng điện ảnh bảo đảm độ tương phản chữ -->
@@ -113,7 +113,7 @@
       
       <div class="flex items-center justify-center gap-2 mb-1">
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-          Wander<span class="text-orange-400">Vibe</span>
+          Wander<span class="text-orange-400">lust</span>
         </h1>
         <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/30 text-[10px] font-extrabold text-orange-300 font-medium">
           Admin Portal
@@ -121,7 +121,7 @@
       </div>
       
       <p class="text-xs text-slate-300 mt-1 max-w-xs mx-auto leading-relaxed">
-        Cổng điều hành trung tâm dành cho Quản trị viên hệ thống WanderVibe.
+        Cổng điều hành trung tâm dành cho Quản trị viên hệ thống Wanderlust.
       </p>
     </div>
 
@@ -152,7 +152,7 @@
             name="email"
             value="{{ old('email') }}"
             required 
-            placeholder="admin@wandervibe.vn"
+            placeholder="admin@wanderlust.vn"
             class="input-field w-full pl-10 pr-4 py-3 rounded-2xl bg-white/10 border border-white/15 text-white text-xs sm:text-sm placeholder-slate-400 focus:outline-none"
           >
         </div>
@@ -232,7 +232,7 @@
         <i class="fa-solid fa-arrow-left text-[10px]"></i> Quay lại Website
       </a>
       <span class="text-slate-400 text-[11px] flex items-center gap-1.5 font-medium">
-        <i class="fa-solid fa-lock text-[10px] text-emerald-400"></i> WanderVibe Security
+        <i class="fa-solid fa-lock text-[10px] text-emerald-400"></i> Wanderlust Security
       </span>
     </div>
 
@@ -266,7 +266,7 @@
             type="email" 
             id="resetEmailInput" 
             required 
-            placeholder="admin@wandervibe.vn" 
+            placeholder="admin@wanderlust.vn" 
             class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 focus:bg-white/15 text-xs"
           >
         </div>

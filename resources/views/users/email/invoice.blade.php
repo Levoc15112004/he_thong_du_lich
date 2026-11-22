@@ -61,8 +61,8 @@
     <hr>
 
     <p style="text-align:center;">
-        Cảm ơn quý khách đã sử dụng dịch vụ của <strong>WanderVibe</strong><br>
-        Hotline: 1900 888 999 | Email: hello@wandervibe.me
+        Cảm ơn quý khách đã sử dụng dịch vụ của <strong>Wanderlust</strong><br>
+        Hotline: 1900 888 999 | Email: hello@wanderlust.vn
     </p>
 
 </div>

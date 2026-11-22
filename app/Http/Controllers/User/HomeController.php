@@ -429,11 +429,17 @@ class HomeController extends Controller
 
     public function searchHome(Request $request)
     {
+        $this->ensureToursSeeded();
+
         $categories = Category::where('status', 1)
             ->whereNull('parent_id')
             ->with('children')
-            ->orderByDesc('id')
+            ->orderBy('id', 'asc')
             ->take(10)
+            ->get();
+
+        $allCategories = Category::where('status', 1)
+            ->orderBy('name', 'asc')
             ->get();
 
         $notifications = Notification::where('user_id', Auth::id())
@@ -444,28 +450,80 @@ class HomeController extends Controller
         $unreadCount = Notification::where('user_id', Auth::id())
             ->where('status', 'unread')
             ->count();
-        $keyword = $request->keyword;
 
-        if (! $keyword) {
-            return response()->json([]);
+        $keyword = trim((string) ($request->keyword ?? $request->query('keyword', '')));
+        $categoryId = $request->query('category_id', $request->category_id);
+        $destination = $request->query('destination', $request->destination);
+        $priceRange = $request->query('price_range', $request->price_range);
+        $sort = $request->query('sort', 'latest');
+
+        $destinationsList = Tour::where('status', 1)
+            ->whereNotNull('end_location')
+            ->where('end_location', '!=', '')
+            ->distinct()
+            ->orderBy('end_location', 'asc')
+            ->pluck('end_location');
+
+        $query = Tour::where('status', 1);
+
+        if ($keyword !== '') {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                    ->orWhere('end_location', 'like', "%{$keyword}%")
+                    ->orWhere('start_location', 'like', "%{$keyword}%");
+            });
         }
 
-        $tours = Tour::where(function ($query) use ($keyword) {
-            $query->where('name', 'like', "%{$keyword}%")
-                ->orWhere('end_location', 'like', "%{$keyword}%");
-        })
-            ->orderByDesc('id')
-            ->paginate(8);
+        if (! empty($categoryId)) {
+            $query->where('category_id', $categoryId);
+        }
 
-        return view('users.searchPage', compact('tours', 'categories', 'notifications', 'unreadCount'));
+        if (! empty($destination)) {
+            $query->where('end_location', $destination);
+        }
+
+        if (! empty($priceRange)) {
+            $effectivePriceSql = 'CASE WHEN sale_price > 0 THEN sale_price ELSE price END';
+            if ($priceRange === 'under_3m') {
+                $query->whereRaw("{$effectivePriceSql} < ?", [3000000]);
+            } elseif ($priceRange === '3m_5m') {
+                $query->whereRaw("{$effectivePriceSql} BETWEEN ? AND ?", [3000000, 5000000]);
+            } elseif ($priceRange === '5m_8m') {
+                $query->whereRaw("{$effectivePriceSql} BETWEEN ? AND ?", [5000000, 8000000]);
+            } elseif ($priceRange === 'over_8m') {
+                $query->whereRaw("{$effectivePriceSql} > ?", [8000000]);
+            }
+        }
+
+        if ($sort === 'price_asc') {
+            $query->orderByRaw('CASE WHEN sale_price > 0 THEN sale_price ELSE price END ASC');
+        } elseif ($sort === 'price_desc') {
+            $query->orderByRaw('CASE WHEN sale_price > 0 THEN sale_price ELSE price END DESC');
+        } else {
+            $query->orderByDesc('id');
+        }
+
+        $tours = $query->paginate(12)->withQueryString();
+
+        return view('users.searchPage', compact(
+            'tours',
+            'categories',
+            'allCategories',
+            'destinationsList',
+            'notifications',
+            'unreadCount',
+            'keyword'
+        ));
     }
 
-    public function destination($location)
+    public function destination(Request $request, $location)
     {
+        $this->ensureToursSeeded();
+
         $categories = Category::where('status', 1)
             ->whereNull('parent_id')
             ->with('children')
-            ->orderByDesc('id')
+            ->orderBy('id', 'asc')
             ->take(10)
             ->get();
 
@@ -478,14 +536,46 @@ class HomeController extends Controller
             ->where('status', 'unread')
             ->count();
 
-        $tours = Tour::where('end_location', '=', $location)
-            ->orderByDesc('id')
-            ->paginate(8);
+        $keyword = trim((string) $request->query('keyword', ''));
+        $priceRange = $request->query('price_range');
+        $sort = $request->query('sort', 'latest');
+
+        $query = Tour::where('status', 1)->where('end_location', '=', $location);
+
+        if ($keyword !== '') {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                    ->orWhere('start_location', 'like', "%{$keyword}%");
+            });
+        }
+
+        if (! empty($priceRange)) {
+            $effectivePriceSql = 'CASE WHEN sale_price > 0 THEN sale_price ELSE price END';
+            if ($priceRange === 'under_3m') {
+                $query->whereRaw("{$effectivePriceSql} < ?", [3000000]);
+            } elseif ($priceRange === '3m_5m') {
+                $query->whereRaw("{$effectivePriceSql} BETWEEN ? AND ?", [3000000, 5000000]);
+            } elseif ($priceRange === '5m_8m') {
+                $query->whereRaw("{$effectivePriceSql} BETWEEN ? AND ?", [5000000, 8000000]);
+            } elseif ($priceRange === 'over_8m') {
+                $query->whereRaw("{$effectivePriceSql} > ?", [8000000]);
+            }
+        }
+
+        if ($sort === 'price_asc') {
+            $query->orderByRaw('CASE WHEN sale_price > 0 THEN sale_price ELSE price END ASC');
+        } elseif ($sort === 'price_desc') {
+            $query->orderByRaw('CASE WHEN sale_price > 0 THEN sale_price ELSE price END DESC');
+        } else {
+            $query->orderByDesc('id');
+        }
+
+        $tours = $query->paginate(12)->withQueryString();
 
         return view('users.destination', compact('tours', 'categories', 'notifications', 'unreadCount', 'location'));
     }
 
-    public function TourCate($id)
+    public function TourCate(Request $request, $id)
     {
         $this->ensureToursSeeded();
 
@@ -507,19 +597,85 @@ class HomeController extends Controller
             ->where('status', 'unread')
             ->count();
 
+        // Lấy danh mục con trực tiếp
         $subCategories = Category::where('status', 1)
-            ->whereNotNull('parent_id')
-            ->with('parent')
-            ->orderByDesc('id')
-            ->take(10)
+            ->where('parent_id', $id)
+            ->orderBy('name', 'asc')
             ->get();
 
-        // chỉ lấy tour theo category được chọn
-        $tourCate = Tour::where('status', 1)
-            ->where('category_id', $id)
-            ->orderByDesc('id')
-            ->paginate(12)
-            ->withQueryString();
+        $categoryIds = Category::where('id', $id)
+            ->orWhere('parent_id', $id)
+            ->pluck('id')
+            ->toArray();
+        if (empty($categoryIds)) {
+            $categoryIds = [$id];
+        }
+
+        $keyword = trim((string) $request->query('keyword', ''));
+        $destination = $request->query('destination');
+        $priceRange = $request->query('price_range');
+        $sort = $request->query('sort', 'latest');
+        $subCategoryId = $request->query('sub_category_id');
+
+        $query = Tour::where('status', 1);
+
+        if (! empty($subCategoryId)) {
+            $query->where('category_id', $subCategoryId);
+        } else {
+            $query->whereIn('category_id', $categoryIds);
+        }
+
+        if ($keyword !== '') {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                    ->orWhere('end_location', 'like', "%{$keyword}%")
+                    ->orWhere('start_location', 'like', "%{$keyword}%");
+            });
+        }
+
+        if (! empty($destination)) {
+            $query->where('end_location', $destination);
+        }
+
+        if (! empty($priceRange)) {
+            $effectivePriceSql = 'CASE WHEN sale_price > 0 THEN sale_price ELSE price END';
+            if ($priceRange === 'under_3m') {
+                $query->whereRaw("{$effectivePriceSql} < ?", [3000000]);
+            } elseif ($priceRange === '3m_5m') {
+                $query->whereRaw("{$effectivePriceSql} BETWEEN ? AND ?", [3000000, 5000000]);
+            } elseif ($priceRange === '5m_8m') {
+                $query->whereRaw("{$effectivePriceSql} BETWEEN ? AND ?", [5000000, 8000000]);
+            } elseif ($priceRange === 'over_8m') {
+                $query->whereRaw("{$effectivePriceSql} > ?", [8000000]);
+            }
+        }
+
+        if ($sort === 'price_asc') {
+            $query->orderByRaw('CASE WHEN sale_price > 0 THEN sale_price ELSE price END ASC');
+        } elseif ($sort === 'price_desc') {
+            $query->orderByRaw('CASE WHEN sale_price > 0 THEN sale_price ELSE price END DESC');
+        } else {
+            $query->orderByDesc('id');
+        }
+
+        $destinationsList = Tour::where('status', 1)
+            ->whereIn('category_id', $categoryIds)
+            ->whereNotNull('end_location')
+            ->where('end_location', '!=', '')
+            ->distinct()
+            ->orderBy('end_location', 'asc')
+            ->pluck('end_location');
+
+        if ($destinationsList->isEmpty()) {
+            $destinationsList = Tour::where('status', 1)
+                ->whereNotNull('end_location')
+                ->where('end_location', '!=', '')
+                ->distinct()
+                ->orderBy('end_location', 'asc')
+                ->pluck('end_location');
+        }
+
+        $tourCate = $query->paginate(12)->withQueryString();
 
         return view('users.TourCate', compact(
             'categories',
@@ -527,6 +683,7 @@ class HomeController extends Controller
             'subCategories',
             'tourCate',
             'id',
+            'destinationsList',
             'notifications',
             'unreadCount'
         ));
@@ -646,22 +803,22 @@ class HomeController extends Controller
         $senderEmail = !empty($validated['email']) ? $validated['email'] : 'Không cung cấp';
         $destination = !empty($validated['destination']) ? $validated['destination'] : (!empty($validated['tour_type']) ? $validated['tour_type'] : 'Yêu cầu tư vấn tổng quan');
         $note = !empty($validated['message']) ? $validated['message'] : 'Khách mong muốn được tư vấn lộ trình chi tiết và báo giá.';
-        $subject = "[WanderVibe] Yêu cầu nhận tư vấn mới từ " . $senderName;
+        $subject = "[Wanderlust] Yêu cầu nhận tư vấn mới từ " . $senderName;
 
-        $content = "=== YÊU CẦU TƯ VẤN TOUR TỪ WANDERVIBE ===\n\n"
+        $content = "=== YÊU CẦU TƯ VẤN TOUR TỪ WANDERLUST ===\n\n"
             . "• Họ và tên khách hàng: " . $senderName . "\n"
             . "• Số điện thoại / Zalo: " . $senderPhone . "\n"
             . "• Email khách hàng: " . $senderEmail . "\n"
             . "• Điểm đến / Gói quan tâm: " . $destination . "\n"
             . "• Lời nhắn / Ghi chú: " . $note . "\n"
             . "• Thời gian gửi yêu cầu: " . now()->format('d/m/Y H:i:s') . "\n\n"
-            . "Hệ thống tự động chuyển tiếp từ website WanderVibe.";
+            . "Hệ thống tự động chuyển tiếp từ website Wanderlust.";
 
         $htmlContent = "
             <div style='font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;'>
                 <div style='background: linear-gradient(135deg, #059669, #10b981); padding: 20px; text-align: center; color: white;'>
                     <h2 style='margin: 0; font-size: 20px;'>YÊU CẦU TƯ VẤN TOUR MỚI</h2>
-                    <p style='margin: 5px 0 0; opacity: 0.9; font-size: 13px;'>Từ website WanderVibe</p>
+                    <p style='margin: 5px 0 0; opacity: 0.9; font-size: 13px;'>Từ website Wanderlust</p>
                 </div>
                 <div style='padding: 24px;'>
                     <table style='width: 100%; border-collapse: collapse;'>
@@ -692,7 +849,7 @@ class HomeController extends Controller
                     </table>
                 </div>
                 <div style='background: #f8fafc; padding: 12px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #e2e8f0;'>
-                    Thông báo tự động từ hệ thống WanderVibe.
+                    Thông báo tự động từ hệ thống Wanderlust.
                 </div>
             </div>
         ";
@@ -703,7 +860,7 @@ class HomeController extends Controller
         // Gửi qua Resend HTTP API (Port 443 HTTPS - Hoạt động hoàn hảo trên Render không bị chặn SMTP)
         if (!empty($resendApiKey)) {
             try {
-                $fromEmail = env('RESEND_FROM_EMAIL', 'WanderVibe <onboarding@resend.dev>');
+                $fromEmail = env('RESEND_FROM_EMAIL', 'Wanderlust <onboarding@resend.dev>');
                 $response = Http::withToken($resendApiKey)
                     ->timeout(10)
                     ->post('https://api.resend.com/emails', [
@@ -753,12 +910,12 @@ class HomeController extends Controller
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. WanderVibe sẽ liên hệ lại qua SĐT trong ít phút!',
+                'message' => 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. Wanderlust sẽ liên hệ lại qua SĐT trong ít phút!',
                 'mail_sent' => $mailSuccess,
             ]);
         }
 
-        return back()->with('success', 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. WanderVibe sẽ liên hệ lại qua SĐT trong ít phút!');
+        return back()->with('success', 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. Wanderlust sẽ liên hệ lại qua SĐT trong ít phút!');
     }
 
 }

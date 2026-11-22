@@ -157,7 +157,7 @@ Route::middleware('checkAdmin')->prefix('admin')->group(function () {
 Route::get('/ping', function () {
     return response()->json([
         'status' => 'alive',
-        'service' => 'WanderVibe Travel Platform',
+        'service' => 'Wanderlust Travel Platform',
         'timestamp' => now()->toIso8601String(),
     ]);
 });
@@ -182,7 +182,8 @@ Route::prefix('/')->group(function () {
     // Route::post('/chat', [ChatController::class, 'chat']);
 
     Route::get('/search', [HomeController::class, 'search'])->name('user.search');
-    Route::post('/search', [HomeController::class, 'searchHome'])->name('user.home.search');
+    Route::match(['get', 'post'], '/tim-kiem-tour', [HomeController::class, 'searchHome'])->name('user.home.search');
+    Route::post('/search', [HomeController::class, 'searchHome']);
     Route::get('/search/default', [HomeController::class, 'default'])->name('user.search.default');
     Route::get('/category/{id}', [HomeController::class, 'TourCate'])->name('user.category');
     Route::get('/destination/{location}', [HomeController::class, 'destination'])->name('user.destination');

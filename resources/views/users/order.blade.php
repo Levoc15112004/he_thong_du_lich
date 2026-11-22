@@ -309,7 +309,7 @@
                             <i class="fa-solid fa-shield-halved"></i>
                         </div>
                         <p class="text-[11px] text-slate-600 font-medium leading-relaxed pt-0.5">
-                            <strong class="text-orange-700">WanderVibe</strong> cam kết bảo mật thông tin khách hàng tuyệt đối theo tiêu chuẩn quốc tế.
+                            <strong class="text-orange-700">Wanderlust</strong> cam kết bảo mật thông tin khách hàng tuyệt đối theo tiêu chuẩn quốc tế.
                         </p>
                     </div>
                 </div>

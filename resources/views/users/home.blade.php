@@ -467,7 +467,7 @@
                             Bạn cần tư vấn về tour, lịch trình hay đặt dịch vụ? Hãy để chúng tôi giúp bạn!
                         </h2>
                         <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-4 font-normal leading-relaxed">
-                            Đội ngũ chuyên viên tư vấn giàu kinh nghiệm của WanderVibe luôn sẵn sàng hỗ trợ thiết kế lịch trình chuyên sâu, minh bạch chi phí và chuẩn hóa dịch vụ cho Quý khách.
+                            Đội ngũ chuyên viên tư vấn giàu kinh nghiệm của Wanderlust luôn sẵn sàng hỗ trợ thiết kế lịch trình chuyên sâu, minh bạch chi phí và chuẩn hóa dịch vụ cho Quý khách.
                         </p>
 
                         <div class="mt-8 space-y-5">
@@ -486,7 +486,7 @@
                                 </div>
                                 <div>
                                     <span class="text-xs font-semibold text-slate-500 dark:text-orange-400/90 block font-medium">Email tư vấn & báo giá</span>
-                                    <a href="mailto:hello@wandervibe.me" class="text-lg sm:text-xl font-extrabold tracking-wide text-slate-900 dark:text-white hover:text-orange-500 dark:hover:text-orange-400 transition-colors">hello@wandervibe.me</a>
+                                    <a href="mailto:hello@wanderlust.vn" class="text-lg sm:text-xl font-extrabold tracking-wide text-slate-900 dark:text-white hover:text-orange-500 dark:hover:text-orange-400 transition-colors">hello@wanderlust.vn</a>
                                 </div>
                             </div>
                             <div class="flex items-center gap-4">
@@ -672,7 +672,7 @@
                         
                         if (response.ok && data.success) {
                             if (homeFeedback) {
-                                homeFeedback.textContent = data.message || 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. WanderVibe sẽ liên hệ lại qua SĐT trong ít phút!';
+                                homeFeedback.textContent = data.message || 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. Wanderlust sẽ liên hệ lại qua SĐT trong ít phút!';
                                 homeFeedback.className = 'block rounded-xl p-3 text-xs font-semibold text-center bg-orange-50 text-orange-700 border border-orange-200 transition-colors';
                             }
                             homeContactForm.reset();

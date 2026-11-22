@@ -247,12 +247,12 @@ class AccountController extends Controller
             'otp_expired' => now()->addMinutes(10),
         ]);
 
-        $subject = 'Xác nhận đổi mật khẩu - WanderVibe';
-        $content = "Xin chào {$user->name},\n\nMã xác nhận đặt lại mật khẩu WanderVibe của bạn là: {$otp}\nMã này có hiệu lực trong 10 phút. Vui lòng không chia sẻ mã này cho bất kỳ ai.\n\nTrân trọng,\nĐội ngũ WanderVibe Travel";
+        $subject = 'Xác nhận đổi mật khẩu - Wanderlust';
+        $content = "Xin chào {$user->name},\n\nMã xác nhận đặt lại mật khẩu Wanderlust của bạn là: {$otp}\nMã này có hiệu lực trong 10 phút. Vui lòng không chia sẻ mã này cho bất kỳ ai.\n\nTrân trọng,\nĐội ngũ Wanderlust Travel";
         $htmlContent = "
             <div style='font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 500px; margin: 0 auto; border: 1px solid #fed7aa; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);'>
                 <div style='background: linear-gradient(135deg, #f97316, #f43f5e); padding: 24px; text-align: center; color: white;'>
-                    <h2 style='margin: 0; font-size: 22px; font-weight: bold;'>WanderVibe Travel</h2>
+                    <h2 style='margin: 0; font-size: 22px; font-weight: bold;'>Wanderlust Travel</h2>
                     <p style='margin: 6px 0 0; opacity: 0.9; font-size: 13px;'>Yêu cầu đặt lại mật khẩu</p>
                 </div>
                 <div style='padding: 28px 24px; text-align: center;'>
@@ -272,7 +272,7 @@ class AccountController extends Controller
         // 1. Thử gửi qua Resend API (HTTPS port 443 - không bị chặn cổng SMTP trên Render/Cloud)
         if (!empty($resendApiKey)) {
             try {
-                $fromEmail = env('RESEND_FROM_EMAIL', 'WanderVibe <onboarding@resend.dev>');
+                $fromEmail = env('RESEND_FROM_EMAIL', 'Wanderlust <onboarding@resend.dev>');
                 $response = \Illuminate\Support\Facades\Http::withToken($resendApiKey)
                     ->timeout(10)
                     ->post('https://api.resend.com/emails', [

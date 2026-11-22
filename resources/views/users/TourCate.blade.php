@@ -1,5 +1,9 @@
 @extends('users.master')
 
+@section('meta_title', 'Tour ' . ($currentCategory->name ?? 'Du Lịch') . ' Trọn Gói Giá Tốt 2026 | Wanderlust')
+@section('meta_description', 'Khám phá các tour du lịch ' . ($currentCategory->name ?? '') . ' đặc sắc cùng Wanderlust. Đặt tour nhanh chóng, bảo hiểm trọn gói, hướng dẫn viên tận tâm.')
+@section('canonical', route('user.category', $id))
+
 @section('home')
 
 
@@ -15,15 +19,15 @@
                 Hành Trình {{ $currentCategory->name ?? 'Khám Phá' }}
             </h1>
             <p class="text-slate-600 dark:text-slate-300 font-normal text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Tìm kiếm điểm đến lý tưởng và trải nghiệm những khoảnh khắc đáng nhớ cùng WanderVibe.
+                Khám phá {{ $tourCate->total() }} tour {{ $currentCategory->name ?? '' }} chất lượng cao cùng Wanderlust với lịch trình linh hoạt và giá ưu đãi.
             </p>
         </div>
     </section>
 
     <main class="max-w-7xl mx-auto px-6 pb-24">
 
-        {{-- DANH SÁCH CATEGORY TABS --}}
-        <div class="mb-12 flex justify-center">
+        {{-- DANH SÁCH CATEGORY TABS (Tất cả hành trình, Biển đảo, Vùng núi, Văn hoá, Sinh thái...) --}}
+        <div class="mt-8 mb-6 flex justify-center">
             <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700 shadow-sm inline-flex flex-wrap justify-center gap-2">
                 <a href="{{ route('user.tours') }}"
                    class="cate-pill px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-slate-700">
@@ -37,6 +41,71 @@
                     </a>
                 @endforeach
             </div>
+        </div>
+
+        {{-- THANH TÌM KIẾM & BỘ LỌC HÀNH TRÌNH --}}
+        <div class="mb-8 bg-white dark:bg-[#1a1e22] rounded-2xl border border-[#e8e3d8] dark:border-[#2b3239] p-4 sm:p-6 shadow-sm">
+            <form action="{{ route('user.category', $id) }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div class="lg:col-span-4">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Từ khóa tìm kiếm</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" name="keyword" value="{{ request('keyword') }}"
+                            placeholder="Tìm kiếm tour {{ $currentCategory->name ?? '' }}, điểm đến..."
+                            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-[#b85e3a]">
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Điểm đến</label>
+                    <select name="destination" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-[#b85e3a]">
+                        <option value="">Tất cả điểm đến</option>
+                        @if(isset($destinationsList))
+                            @foreach($destinationsList as $destName)
+                                <option value="{{ $destName }}" {{ request('destination') == $destName ? 'selected' : '' }}>{{ $destName }}</option>
+                            @endforeach
+                        @endif
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Mức giá</label>
+                    <select name="price_range" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-[#b85e3a]">
+                        <option value="">Mọi mức giá</option>
+                        <option value="under_3m" {{ request('price_range') === 'under_3m' ? 'selected' : '' }}>Dưới 3 triệu</option>
+                        <option value="3m_5m" {{ request('price_range') === '3m_5m' ? 'selected' : '' }}>3 - 5 triệu</option>
+                        <option value="5m_8m" {{ request('price_range') === '5m_8m' ? 'selected' : '' }}>5 - 8 triệu</option>
+                        <option value="over_8m" {{ request('price_range') === 'over_8m' ? 'selected' : '' }}>Trên 8 triệu</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2 flex items-center gap-2">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[#b85e3a] hover:bg-[#a34c2a] text-white font-bold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-filter text-xs"></i> Lọc
+                    </button>
+                    @if(request()->anyFilled(['keyword', 'destination', 'price_range', 'sort', 'sub_category_id']))
+                        <a href="{{ route('user.category', $id) }}" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition-colors" title="Đặt lại bộ lọc">
+                            Xóa
+                        </a>
+                    @endif
+                </div>
+            </form>
+
+            @if(isset($subCategories) && $subCategories->isNotEmpty())
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1"><i class="fa-solid fa-tags text-orange-500 mr-1"></i> Khu vực con:</span>
+                    <a href="{{ route('user.category', array_merge(['id' => $id], request()->except('sub_category_id', 'page'))) }}" 
+                       class="px-3 py-1 rounded-full text-xs font-semibold {{ !request('sub_category_id') ? 'bg-[#b85e3a] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300' }}">
+                       Tất cả
+                    </a>
+                    @foreach($subCategories as $sub)
+                        <a href="{{ route('user.category', array_merge(['id' => $id, 'sub_category_id' => $sub->id], request()->except('sub_category_id', 'page'))) }}" 
+                           class="px-3 py-1 rounded-full text-xs font-semibold {{ request('sub_category_id') == $sub->id ? 'bg-[#b85e3a] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300' }}">
+                           {{ $sub->name }}
+                        </a>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         {{-- LƯỚI HIỂN THỊ TOUR --}}
@@ -105,7 +174,7 @@
                         <i class="fas fa-compass"></i>
                     </div>
                     <h3 class="text-xl font-bold text-slate-900 mb-2">Chưa có tour trong danh mục này</h3>
-                    <p class="text-slate-500 font-medium mb-6">WanderVibe đang chuẩn bị những hành trình mới, hãy khám phá các điểm đến khác nhé!</p>
+                    <p class="text-slate-500 font-medium mb-6">Wanderlust đang chuẩn bị những hành trình mới, hãy khám phá các điểm đến khác nhé!</p>
                     <a href="{{ route('user.tours') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#863c20] text-white font-bold text-sm shadow-md shadow-xs hover:bg-[#a34c2a] transition-colors">
                         Khám phá tất cả tour
                     </a>
@@ -134,7 +203,7 @@
                     Bạn Muốn Một Hành Trình <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-rose-400 to-amber-300">Riêng Biệt?</span>
                 </h3>
                 <p class="text-slate-300 text-sm sm:text-base font-normal leading-relaxed">
-                    Hãy để đội ngũ travel planner của WanderVibe thiết kế tour cá nhân hóa dựa trên sở thích, số lượng người và ngân sách riêng của bạn.
+                    Hãy để đội ngũ travel planner của Wanderlust thiết kế tour cá nhân hóa dựa trên sở thích, số lượng người và ngân sách riêng của bạn.
                 </p>
             </div>
             <a href="{{ route('contact') }}" class="relative z-10 whitespace-nowrap bg-[#863c20] hover:bg-[#a34c2a] text-white px-8 py-4 rounded-2xl font-extrabold text-sm sm:text-base shadow-xl shadow-xs hover:scale-105 active:scale-95 transition-colors">

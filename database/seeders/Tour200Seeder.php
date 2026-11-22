@@ -191,7 +191,7 @@ class Tour200Seeder extends Seeder
                         'price' => $price,
                         'sale_price' => $salePrice,
                         'image' => $img,
-                        'description' => "Hành trình khám phá {$city} trọn gói tiêu chuẩn cao cấp cùng WanderVibe. Xe limousine đưa đón, khách sạn sang trọng, bữa ăn đặc sản địa phương và bảo hiểm du lịch trọn gói.",
+                        'description' => "Hành trình khám phá {$city} trọn gói tiêu chuẩn cao cấp cùng Wanderlust. Xe limousine đưa đón, khách sạn sang trọng, bữa ăn đặc sản địa phương và bảo hiểm du lịch trọn gói.",
                         'start_location' => $startLoc,
                         'end_location' => $city,
                         'category_id' => $catMap[$catKey] ?? $catSea->id,

@@ -49,7 +49,7 @@ class VietQRController extends Controller
             $transactionId = $item['transactionid'] ?? ($item['referenceCode'] ?? $item['id'] ?? ('TX' . time()));
             $transType = strtoupper($item['transType'] ?? ($item['type'] ?? 'C'));
 
-            if (!$orderId && preg_match('/(?:(?:WANDERLUST|WANDERVIBE)\s*)?DH(\d+)/i', $content, $matches)) {
+            if (!$orderId && preg_match('/(?:(?:WANDERLUST|WANDERLUST)\s*)?DH(\d+)/i', $content, $matches)) {
                 $orderId = $matches[1];
             }
 
@@ -179,7 +179,7 @@ class VietQRController extends Controller
             'bankaccount' => config('services.vietqr.account_no') ?: env('VIETQR_ACCOUNT_NO'),
             'amount' => $depositAmount,
             'transType' => 'C',
-            'content' => "WANDERVIBE DH{$order->id}",
+            'content' => "WANDERLUST DH{$order->id}",
             'transactionid' => 'VQR_TEST_' . time(),
             'transactiontime' => now()->timestamp * 1000,
             'orderId' => (string)$order->id,

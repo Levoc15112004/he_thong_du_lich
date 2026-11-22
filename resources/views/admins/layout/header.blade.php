@@ -20,7 +20,7 @@
             </div>
             <div class="flex flex-col">
                 <span class="text-lg sm:text-xl font-black tracking-tight text-slate-800 dark:text-white leading-tight">
-                    WanderVibe <span class="text-[#b85e3a] font-serif">Admin</span>
+                    Wanderlust <span class="text-[#b85e3a] font-serif">Admin</span>
                 </span>
                 <span class="text-[9px] font-medium text-slate-400 font-bold -mt-0.5">Control Panel</span>
             </div>
@@ -62,7 +62,7 @@
 
                 <li class="px-4 py-2 border-b border-slate-100 dark:border-slate-700">
                     <p class="text-xs text-slate-400">Đăng nhập với tư cách</p>
-                    <p class="text-sm font-bold text-slate-800 dark:text-white truncate">{{ Auth::user()->email ?? 'admin@wandervibe.com' }}</p>
+                    <p class="text-sm font-bold text-slate-800 dark:text-white truncate">{{ Auth::user()->email ?? 'admin@wanderlust.vn' }}</p>
                 </li>
                 <li>
                     <a href="{{ route('user.home') }}" target="_blank" class="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 hover:text-orange-600 transition-colors">
