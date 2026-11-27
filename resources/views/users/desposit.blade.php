@@ -54,6 +54,19 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- HEADER & STEPPER COMPACT -->
+        @if (session('error'))
+            <div class="mb-6 flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-700 shadow-sm">
+                <i class="fa-solid fa-circle-exclamation text-base shrink-0"></i>
+                <span>{{ session('error') }}</span>
+            </div>
+        @endif
+        @if (session('success'))
+            <div class="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-700 shadow-sm">
+                <i class="fa-solid fa-circle-check text-base shrink-0"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
         <div class="flex flex-col md:flex-row items-center justify-between mb-12 gap-6 bg-white/60 backdrop-blur-xl p-6 rounded-[2rem] shadow-sm border border-white">
             <div>
                 <h1 class="text-3xl font-bold text-slate-800 tracking-tight">Thanh toán đặt cọc</h1>
@@ -83,7 +96,7 @@
                     <i class="fa-solid fa-wallet text-orange-500"></i> Chọn phương thức giao dịch
                 </h2>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                     
                     <!-- 1. VIETQR BANK TRANSFER BLOCK (DEFAULT CHECKED) -->
                     <label class="payment-option cursor-pointer block h-full">
@@ -102,24 +115,7 @@
                         </div>
                     </label>
 
-                    <!-- 2. MOMO BLOCK -->
-                    <label class="payment-option cursor-pointer block h-full">
-                        <input type="radio" id="payment_momo" name="payment_method" value="momo" class="hidden">
-                        <div class="payment-card h-full relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-2 border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 overflow-hidden">
-                            <div class="card-ring absolute top-3 right-3 w-5 h-5 rounded-full bg-[#863c20] text-white flex items-center justify-center shadow-xs">
-                                <i class="fa-solid fa-check text-[9px]"></i>
-                            </div>
-                            <div class="w-14 h-14 bg-[#A50064]/10 rounded-xl flex items-center justify-center p-2 shadow-sm">
-                                <img src="{{ asset('fontend/img/momo.svg') }}" class="w-full h-full object-contain" alt="Ví MoMo">
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-bold text-slate-800 dark:text-white">Ví MoMo</h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Quét mã qua app MoMo</p>
-                            </div>
-                        </div>
-                    </label>
-
-                    <!-- 3. DIRECT/CASH BLOCK -->
+                    <!-- 2. DIRECT/CASH BLOCK -->
                     <label class="payment-option cursor-pointer block h-full">
                         <input type="radio" id="payment_cash" name="payment_method" value="cash" class="hidden">
                         <div class="payment-card h-full relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-2 border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 overflow-hidden">
@@ -140,18 +136,9 @@
                 <!-- DYNAMIC ACTION BUTTON AREA -->
                 <div class="bg-white dark:bg-slate-800/90 p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm relative overflow-hidden">
                     <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white mb-4">Chi tiết thanh toán đã chọn</p>
-                    
-                    <!-- 1. MoMo Button -->
-                    <form action="{{ route('momo.deposit', $order->id) }}" method="POST" id="form-momo" class="relative z-10 w-full">
-                        @csrf
-                        <button type="submit" class="w-full bg-[#A50064] hover:bg-[#850050] text-white py-3.5 px-6 rounded-xl font-bold text-sm transition-colors shadow-sm flex items-center justify-center gap-2.5">
-                            <i class="fa-solid fa-qrcode text-base"></i> Thanh toán cọc qua Ví MoMo ({{ number_format($deposit_amount) }}đ)
-                        </button>
-                        <p class="text-center text-[11px] text-slate-500 dark:text-slate-400 mt-3">Quét mã QR MoMo để thanh toán cọc tức thì.</p>
-                    </form>
 
-                    <!-- 2. VietQR Bank Transfer Box -->
-                    <div id="wrapper-bank" class="hidden relative z-10 w-full space-y-4">
+                    <!-- 1. VietQR Bank Transfer Box -->
+                    <div id="wrapper-bank" class="relative z-10 w-full space-y-4">
                         @php
                             $bankId = trim((string) (config('services.vietqr.bank_id') ?: (env('VIETQR_BANK_ID') ?: 'MB')));
                             if (empty($bankId)) { $bankId = 'MB'; }
@@ -181,10 +168,18 @@
                             </div>
                         </div>
 
-                        <a href="{{ route('tour.thankyou', $order->id) }}?method=bank" 
-                           class="block w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-colors shadow-xs">
-                            <i class="fa-solid fa-check-circle mr-2"></i> Tôi đã chuyển khoản cọc thành công
-                        </a>
+                        <div class="flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl py-2.5 px-3">
+                            <i class="fa-solid fa-spinner fa-spin text-emerald-600"></i>
+                            <span>Hệ thống đang tự động kiểm tra giao dịch chuyển khoản mỗi 3 giây...</span>
+                        </div>
+
+                        <button type="button" id="btn-check-vietqr"
+                           class="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-colors shadow-xs flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>Kiểm tra trạng thái chuyển khoản</span>
+                        </button>
+
+                        <div id="vietqr-status-msg" class="hidden rounded-xl border px-4 py-3 text-xs font-semibold"></div>
 
                         @if(!app()->environment('production') && config('services.vietqr.allow_test_pay', false))
                         <div class="pt-2 text-center">
@@ -195,7 +190,7 @@
                         @endif
                     </div>
 
-                    <!-- 3. Direct/Cash Button -->
+                    <!-- 2. Direct/Cash Button -->
                     <div id="wrapper-cash" class="hidden relative z-10 w-full space-y-4">
                         <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-2">
                             <p class="font-bold text-sm text-[#863c20] dark:text-amber-400"><i class="fa-solid fa-location-dot mr-1.5"></i> Văn phòng giao dịch Wanderlust Travel:</p>
@@ -290,61 +285,93 @@
 </div>
 
 <script>
-    const momoRadio = document.getElementById('payment_momo');
     const bankRadio = document.getElementById('payment_bank');
     const cashRadio = document.getElementById('payment_cash');
 
-    const momoForm = document.getElementById('form-momo');
     const bankWrapper = document.getElementById('wrapper-bank');
     const cashWrapper = document.getElementById('wrapper-cash');
+    const checkBtn = document.getElementById('btn-check-vietqr');
+    const statusMsg = document.getElementById('vietqr-status-msg');
 
     function togglePaymentButtons() {
-        if (momoForm) momoForm.classList.add('hidden');
         if (bankWrapper) bankWrapper.classList.add('hidden');
         if (cashWrapper) cashWrapper.classList.add('hidden');
 
-        if (momoRadio && momoRadio.checked) {
-            if (momoForm) momoForm.classList.remove('hidden');
-        } else if (bankRadio && bankRadio.checked) {
+        if (bankRadio && bankRadio.checked) {
             if (bankWrapper) bankWrapper.classList.remove('hidden');
         } else if (cashRadio && cashRadio.checked) {
             if (cashWrapper) cashWrapper.classList.remove('hidden');
         }
     }
 
-    if (momoRadio) momoRadio.addEventListener('change', togglePaymentButtons);
     if (bankRadio) bankRadio.addEventListener('change', togglePaymentButtons);
     if (cashRadio) cashRadio.addEventListener('change', togglePaymentButtons);
 
     // Initial check
     togglePaymentButtons();
 
-    // ================= REALTIME POLLING KIỂM TRA TIỀN ĐÃ VỀ TÀI KHOẢN =================
-    // Khi khách quét mã QR VietQR hoặc thanh toán MoMo, hệ thống tự động kiểm tra mỗi 3 giây
+    // ================= KIỂM TRA TIỀN ĐÃ VỀ TÀI KHOẢN (POLLING & THỦ CÔNG) =================
     let isRedirecting = false;
-    const pollingInterval = setInterval(() => {
+
+    function handlePaymentConfirmed(redirectUrl) {
+        if (isRedirecting) return;
+        isRedirecting = true;
+        clearInterval(pollingInterval);
+
+        if (statusMsg) {
+            statusMsg.className = 'rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 px-4 py-3 text-xs font-semibold';
+            statusMsg.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> Thanh toán cọc thành công! Đang chuyển hướng...';
+            statusMsg.classList.remove('hidden');
+        }
+
+        if (typeof showToast === 'function') {
+            showToast('Thanh toán cọc thành công! Tiền đã vào tài khoản.', 'success');
+        }
+
+        setTimeout(() => {
+            window.location.href = redirectUrl || '{{ route("tour.thankyou", $order->id) }}?method=bank';
+        }, 1000);
+    }
+
+    function checkPaymentStatus(isManual = false) {
         if (isRedirecting) return;
 
-        fetch('/api/order/check-status/{{ $order->id }}')
+        if (isManual && checkBtn) {
+            checkBtn.disabled = true;
+            checkBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang kiểm tra giao dịch...</span>';
+        }
+
+        fetch('/api/order/check-status/{{ $order->id }}', { cache: 'no-store' })
             .then(res => res.json())
             .then(data => {
-                if (data.paid && !isRedirecting) {
-                    isRedirecting = true;
-                    clearInterval(pollingInterval);
-                    
-                    // Bật thông báo thành công
-                    if (typeof showToast === 'function') {
-                        showToast('Thanh toán cọc thành công! Tiền đã vào tài khoản.', 'success');
-                    } else {
-                        alert('Thanh toán cọc thành công! Tiền đã vào tài khoản và đơn tour của bạn đã được kích hoạt.');
-                    }
-
-                    setTimeout(() => {
-                        window.location.href = data.redirect_url || '{{ route("tour.thankyou", $order->id) }}?method=bank';
-                    }, 1200);
+                if (data.paid) {
+                    handlePaymentConfirmed(data.redirect_url);
+                } else if (isManual && statusMsg) {
+                    statusMsg.className = 'rounded-xl border border-amber-200 bg-amber-50 text-amber-800 px-4 py-3 text-xs font-semibold';
+                    statusMsg.innerHTML = '<i class="fa-solid fa-clock mr-1.5"></i> Hệ thống chưa ghi nhận giao dịch chuyển khoản cho đơn <strong>#{{ $order->id }}</strong>. Vui lòng chuyển đúng số tiền và nội dung <strong class="font-mono">WANDERLUST DH{{ $order->id }}</strong>, sau đó đợi vài giây hoặc bấm kiểm tra lại.';
+                    statusMsg.classList.remove('hidden');
                 }
             })
-            .catch(() => {});
-    }, 3000);
+            .catch(() => {
+                if (isManual && statusMsg) {
+                    statusMsg.className = 'rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-4 py-3 text-xs font-semibold';
+                    statusMsg.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Không thể kiểm tra trạng thái lúc này. Vui lòng thử lại sau vài giây.';
+                    statusMsg.classList.remove('hidden');
+                }
+            })
+            .finally(() => {
+                if (isManual && checkBtn && !isRedirecting) {
+                    checkBtn.disabled = false;
+                    checkBtn.innerHTML = '<i class="fa-solid fa-rotate"></i> <span>Kiểm tra trạng thái chuyển khoản</span>';
+                }
+            });
+    }
+
+    if (checkBtn) {
+        checkBtn.addEventListener('click', () => checkPaymentStatus(true));
+    }
+
+    // Tự động kiểm tra mỗi 3 giây khi khách quét mã VietQR
+    const pollingInterval = setInterval(() => checkPaymentStatus(false), 3000);
 </script>
 @endsection

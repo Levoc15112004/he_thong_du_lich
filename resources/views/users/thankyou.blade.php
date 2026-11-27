@@ -258,13 +258,15 @@
 </style>
 
 @php
-    $method = request('method') ?: ($order->payment_method ?? 'momo');
-    $isPaidOnline = ($order->status == 1 || $order->status == 2);
+    $method = request('method') ?: ($order->payment_method ?? 'bank');
+    $isPaidOnline = in_array((int) $order->status, [1, 2], true) || ($order->payments && $order->payments->where('status', 1)->isNotEmpty());
     $isBank = ($method === 'bank');
     $isCash = ($method === 'cash' || (!$isPaidOnline && !$isBank));
     $total = $order['total_price'] ?? 0;
     $deposit = round($total * 0.3, 0);
     $remain = $total - $deposit;
+    $vietqrBankId = trim((string) (config('services.vietqr.bank_id') ?: 'MB'));
+    $vietqrAccountNo = trim((string) (config('services.vietqr.account_no') ?: '151515112004'));
 @endphp
 
 <div class="thank-you-container min-h-screen pt-32 pb-24 flex items-center justify-center">
@@ -273,14 +275,20 @@
         <div class="glass-card p-6 md:p-10 animate-fadeInUp">
             <!-- Header Section -->
             <div class="text-center mb-10">
-                <div class="success-checkmark mb-6">
-                    <div class="check-icon">
-                        <span class="icon-line line-tip"></span>
-                        <span class="icon-line line-long"></span>
-                        <div class="icon-circle"></div>
-                        <div class="icon-fix"></div>
+                @if ($isPaidOnline)
+                    <div class="success-checkmark mb-6">
+                        <div class="check-icon">
+                            <span class="icon-line line-tip"></span>
+                            <span class="icon-line line-long"></span>
+                            <div class="icon-circle"></div>
+                            <div class="icon-fix"></div>
+                        </div>
                     </div>
-                </div>
+                @else
+                    <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-amber-100 border-4 border-amber-300 flex items-center justify-center text-amber-600 shadow-lg">
+                        <i class="fa-solid fa-clock text-4xl"></i>
+                    </div>
+                @endif
                 
                 @if ($isPaidOnline)
                     <h1 class="text-3xl md:text-5xl font-extrabold mb-4 text-slate-900 tracking-tight">
@@ -291,17 +299,17 @@
                     </p>
                 @elseif ($isBank)
                     <h1 class="text-3xl md:text-5xl font-extrabold mb-4 text-slate-900 tracking-tight">
-                        Đã Tiếp Nhận <span class="text-gradient">Chuyển Khoản!</span>
+                        Chờ Xác Nhận <span class="text-gradient">Chuyển Khoản</span>
                     </h1>
                     <p class="text-slate-500 font-medium text-lg max-w-2xl mx-auto">
-                        Đơn đặt tour #{{ $order->id }} đang chờ đối soát khoản cọc 30%. Vé điện tử sẽ được kích hoạt ngay khi nhận tiền.
+                        Đơn đặt tour #{{ $order->id }} đang chờ hệ thống ghi nhận khoản cọc 30%. Vé điện tử sẽ được kích hoạt ngay khi nhận tiền.
                     </p>
                 @else
                     <h1 class="text-3xl md:text-5xl font-extrabold mb-4 text-slate-900 tracking-tight">
-                        Xác Nhận Giữ Chỗ <span class="text-gradient">Thành Công!</span>
+                        Đã Ghi Nhận <span class="text-gradient">Yêu Cầu Giữ Chỗ</span>
                     </h1>
                     <p class="text-slate-500 font-medium text-lg max-w-2xl mx-auto">
-                        Yêu cầu đặt tour #{{ $order->id }} đã được tiếp nhận. Quý khách vui lòng đến văn phòng hoàn tất nộp cọc 30% trong 24h để kích hoạt vé.
+                        Yêu cầu đặt tour #{{ $order->id }} đang chờ nộp cọc. Quý khách vui lòng đến văn phòng hoàn tất nộp cọc 30% trong 24h để kích hoạt vé.
                     </p>
                 @endif
             </div>
@@ -309,21 +317,21 @@
             <!-- Stepper -->
             <div class="max-w-2xl mx-auto mb-12 animate-fadeInUp delay-100 hidden md:block">
                 <div class="stepper-container">
-                    <div class="step-line"><div class="step-line-fill"></div></div>
+                    <div class="step-line"><div class="step-line-fill" style="width: {{ $isPaidOnline ? '100%' : '50%' }}"></div></div>
                     
                     <div class="step-item step-completed">
                         <div class="step-circle"><i class="fas fa-check"></i></div>
                         <span class="step-text font-medium">Thông tin</span>
                     </div>
                     
-                    <div class="step-item step-completed">
-                        <div class="step-circle"><i class="fas fa-check"></i></div>
-                        <span class="step-text font-medium">Thanh toán</span>
+                    <div class="step-item {{ $isPaidOnline ? 'step-completed' : 'step-current' }}">
+                        <div class="step-circle"><i class="fas {{ $isPaidOnline ? 'fa-check' : 'fa-clock' }}"></i></div>
+                        <span class="step-text font-medium">{{ $isPaidOnline ? 'Đã thanh toán' : 'Chờ thanh toán' }}</span>
                     </div>
                     
-                    <div class="step-item step-current">
-                        <div class="step-circle"><i class="fas fa-flag-checkered"></i></div>
-                        <span class="step-text font-medium">Hoàn tất</span>
+                    <div class="step-item {{ $isPaidOnline ? 'step-current' : '' }}">
+                        <div class="step-circle {{ $isPaidOnline ? '' : 'bg-slate-200 text-slate-400' }}"><i class="fas fa-flag-checkered"></i></div>
+                        <span class="step-text font-medium {{ $isPaidOnline ? '' : 'text-slate-400' }}">Hoàn tất</span>
                     </div>
                 </div>
             </div>
@@ -486,7 +494,7 @@
                                     </div>
                                     <div>
                                         <p class="font-bold text-white mb-0.5">Đối soát ngân hàng</p>
-                                        <p class="text-slate-400 leading-relaxed">MB Bank 0909888999 - Cú pháp: WANDERLUST DH{{ $order->id }}.</p>
+                                        <p class="text-slate-400 leading-relaxed">{{ $vietqrBankId }} Bank {{ $vietqrAccountNo }} - Cú pháp: WANDERLUST DH{{ $order->id }}.</p>
                                     </div>
                                 </li>
                             @else

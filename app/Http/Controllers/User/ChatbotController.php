@@ -142,7 +142,7 @@ class ChatbotController extends Controller
                 . "QUY TẮC:\n"
                 . "- Dựa vào danh sách tour thực tế dưới đây để cung cấp tên tour, giá vé, thời gian, điểm đến chính xác.\n"
                 . "- Nếu khách hỏi tour không có trong danh sách, giải thích khéo léo và gợi ý tour tương đương.\n"
-                . "- Hotline: 1900 888 999 | Email tư vấn: hello@wanderlust.vn | Hỗ trợ đặt tour và thanh toán MoMo/VNPay/PayPal.\n"
+                . "- Hotline: 1900 888 999 | Email tư vấn: hello@wanderlust.vn | Hỗ trợ đặt tour và thanh toán chuyển khoản VietQR, PayPal hoặc tiền mặt tại văn phòng.\n"
                 . "- Trả lời ngắn gọn, nhã nhặn, tôn trọng khách hàng, dùng định dạng **in đậm** cho tên tour và giá vé. Gợi ý hỗ trợ giữ chỗ và báo giá chi tiết. ĐẶC BIỆT: Khi giới thiệu bất kỳ tour nào, BẮT BUỘC phải đính kèm đường link dẫn đến chi tiết tour theo đúng cấu trúc Markdown: [Xem chi tiết & Đặt vé](ĐƯỜNG_LINK_CỦA_TOUR) để khách hàng có thể bấm trực tiếp vào trang tour.\n\n"
                 . "DANH SÁCH TOUR HIỆN CÓ:\n" . $context . "\n\n"
                 . "LỊCH SỬ TRAO ĐỔI:\n" . $recentHistory . "\n\n"
@@ -254,11 +254,11 @@ class ChatbotController extends Controller
         }
 
         // 3. Quy trình đặt tour & thanh toán
-        if (preg_match("/\\b(dat tour|dat ve|thanh toan|momo|vnpay|paypal|tien mat|chuyen khoan|huy tour|hoan tien)\\b/i", $normalized)) {
+        if (preg_match("/\\b(dat tour|dat ve|thanh toan|vietqr|vnpay|paypal|tien mat|chuyen khoan|huy tour|hoan tien)\\b/i", $normalized)) {
             return "Đặt tour tại **Wanderlust** cực kỳ đơn giản qua 3 bước:\n\n"
                 . "1. Chọn tour ưng ý trên website và bấm **Đặt Tour**.\n"
                 . "2. Chọn ngày khởi hành, số khách và phương tiện (máy bay, ô tô hoặc tàu hỏa).\n"
-                . "3. Thanh toán tiện lợi và bảo mật qua **MoMo, VNPay, PayPal** hoặc thanh toán trực tiếp.\n\n"
+                . "3. Thanh toán tiện lợi và bảo mật qua **chuyển khoản QR (VietQR), PayPal** hoặc thanh toán trực tiếp tại văn phòng.\n\n"
                 . "Hóa đơn điện tử và mã vé sẽ được gửi ngay về email của bạn sau khi hoàn tất. Bạn cần mình hướng dẫn thêm gì không ạ?";
         }
 

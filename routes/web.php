@@ -25,7 +25,6 @@ use App\Http\Controllers\User\CartController;
 use App\Http\Controllers\User\ChatbotController;
 use App\Http\Controllers\User\ChatController;
 use App\Http\Controllers\User\HomeController;
-use App\Http\Controllers\User\MomoController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\PaymentController as UserPaymentController;
 use App\Http\Controllers\User\PayPalController;
@@ -259,13 +258,6 @@ Route::post('/payment', [UserPaymentController::class, 'payment'])->name('user.p
 Route::get('/payment/thanks/{order_id}', [UserPaymentController::class, 'thankYou'])->name('tour.thankyou');
 Route::get('/payment/final/thanks/{order_id}', [UserPaymentController::class, 'thankYouFinal'])->name('tour.thankyou.final');
 Route::post('/order/cancel/{order}', [UserPaymentController::class, 'cancelOrder'])->name('order.cancel');
-
-// thanh toán momo
-Route::post('/payment/momo/deposit/{order}', [MomoController::class, 'createDeposit'])->name('momo.deposit');
-Route::post('/payment/momo/final/{order}', [MomoController::class, 'createFinal'])->name('momo.final');
-// Route::get('/momo/ipn', [MomoController::class, 'ipn'])->name('momo.ipn');
-Route::post('/momo/ipn', [MomoController::class, 'ipn'])->name('momo.ipn');
-Route::get('/momo/return', [MomoController::class, 'return'])->name('momo.return');
 
 Route::match(['get', 'post'], '/chat', [ChatbotController::class, 'chat'])->name('chatbot.chat');
 Route::post('/api/chat', [ChatbotController::class, 'chat'])->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);

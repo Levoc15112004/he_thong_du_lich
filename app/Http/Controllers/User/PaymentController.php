@@ -46,8 +46,8 @@ class PaymentController extends Controller
             ]);
         }
 
-        // thanh toán momo/vnpay
-        if (in_array($payment, ['Momo', 'VNPay', 'Visa'])) {
+        // thanh toán VNPay / Visa
+        if (in_array($payment, ['VNPay', 'Visa'])) {
 
             return redirect()->route('user.tour.deposit.qr', [
                 'method' => $payment,
@@ -95,7 +95,7 @@ class PaymentController extends Controller
             ->where('status', 'unread')
             ->count();
 
-        $order = Order::find($order_id);
+        $order = Order::with('payments')->find($order_id);
 
         if (! $order) {
             return back()->with('error', 'Không tìm thấy đơn hàng.');
@@ -103,6 +103,15 @@ class PaymentController extends Controller
 
         if (! Auth::check() || ((int) $order->user_id !== (int) Auth::id() && Auth::user()->role !== 'admin')) {
             abort(403, 'Bạn không có quyền truy cập đơn hàng này.');
+        }
+
+        $isPaid = in_array((int) $order->status, [1, 2], true)
+            || $order->payments->where('status', 1)->isNotEmpty();
+
+        if (request('method') === 'bank' && ! $isPaid) {
+            return redirect()
+                ->route('user.tour.deposit', $order->id)
+                ->with('error', 'Hệ thống chưa ghi nhận giao dịch chuyển khoản cọc cho đơn hàng #' . $order->id . '. Vui lòng hoàn tất chuyển khoản trước.');
         }
 
         $tour = Tour::find($order->tour_id);

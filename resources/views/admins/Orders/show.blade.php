@@ -224,7 +224,7 @@
                     </div>
                 @else
                     <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
-                        Chưa có bản ghi thanh toán trực tuyến nào được tạo qua cổng MoMo / PayPal cho đơn hàng này.
+                        Chưa có bản ghi thanh toán trực tuyến nào được tạo qua cổng VietQR / PayPal cho đơn hàng này.
                     </div>
                 @endif
             </div>
