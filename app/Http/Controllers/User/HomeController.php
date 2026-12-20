@@ -108,6 +108,21 @@ class HomeController extends Controller
             Tour::where('end_location', 'like', '%Hà Giang%')
                 ->where('image', 'like', '%photo-1528127269322%')
                 ->update(['image' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800']);
+
+            // Tự động đẩy các tour có ngày khởi hành trong quá khứ sang các ngày sắp tới (1..30 ngày tới)
+            $today = Carbon::today()->toDateString();
+            $pastTours = Tour::where('status', 1)
+                ->where(function ($q) use ($today) {
+                    $q->whereNull('start_date')->orWhereDate('start_date', '<', $today);
+                })
+                ->get(['id']);
+
+            foreach ($pastTours as $pt) {
+                $offsetDays = ($pt->id % 30) + 1;
+                Tour::where('id', $pt->id)->update([
+                    'start_date' => Carbon::today()->addDays($offsetDays)->toDateString(),
+                ]);
+            }
         } catch (\Throwable $e) {
         }
     }
@@ -287,6 +302,7 @@ class HomeController extends Controller
         $categoryId = $request->query('category_id');
         $destination = $request->query('destination');
         $priceRange = $request->query('price_range');
+        $startDate = $request->query('start_date');
         $sort = $request->query('sort', 'latest');
 
         $query = Tour::where('status', 1);
@@ -305,6 +321,10 @@ class HomeController extends Controller
 
         if (! empty($destination)) {
             $query->where('end_location', $destination);
+        }
+
+        if (! empty($startDate)) {
+            $query->whereDate('start_date', $startDate);
         }
 
         if (! empty($priceRange)) {
@@ -486,6 +506,10 @@ class HomeController extends Controller
             $query->where('end_location', $destination);
         }
 
+        if (! empty($startDate)) {
+            $query->whereDate('start_date', $startDate);
+        }
+
         if (! empty($priceRange)) {
             $effectivePriceSql = 'CASE WHEN sale_price > 0 THEN sale_price ELSE price END';
             if ($priceRange === 'under_3m') {
@@ -639,6 +663,10 @@ class HomeController extends Controller
 
         if (! empty($destination)) {
             $query->where('end_location', $destination);
+        }
+
+        if (! empty($startDate)) {
+            $query->whereDate('start_date', $startDate);
         }
 
         if (! empty($priceRange)) {
