@@ -374,7 +374,7 @@ class ChatbotController extends Controller
      */
     private function buildTourContext()
     {
-        $tours = Tour::where("status", 1)->take(12)->get();
+        $tours = Tour::where("status", 1)->get();
         $lines = [];
 
         foreach ($tours as $t) {

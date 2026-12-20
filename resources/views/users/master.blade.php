@@ -972,29 +972,40 @@
                 }
                 const data = await response.json();
 
-                // Update active tab buttons if present
-                if (activeButton) {
-                    document.querySelectorAll('.weather-tab-btn').forEach(b => {
-                        b.classList.remove('active', 'bg-[#863c20]', 'text-white', 'shadow-xs');
-                        b.classList.add('text-slate-700', 'dark:text-slate-300');
-                    });
-                    activeButton.classList.add('active', 'bg-[#863c20]', 'text-white', 'shadow-xs');
-                    activeButton.classList.remove('text-slate-700', 'dark:text-slate-300');
+                // Update active tab buttons
+                document.querySelectorAll('.weather-tab-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-[#863c20]', 'text-white', 'shadow-xs', 'font-bold');
+                    b.classList.add('text-slate-700', 'dark:text-slate-300', 'font-medium');
+                });
+                const matchedBtn = activeButton || Array.from(document.querySelectorAll('.weather-tab-btn')).find(
+                    b => (b.getAttribute('data-loc') || '').toLowerCase() === city.toLowerCase()
+                );
+                if (matchedBtn) {
+                    matchedBtn.classList.add('active', 'bg-[#863c20]', 'text-white', 'shadow-xs', 'font-bold');
+                    matchedBtn.classList.remove('text-slate-700', 'dark:text-slate-300', 'font-medium');
                 }
 
                 // Update DOM elements using data.current
                 if (data.current) {
                     const tempEl = document.getElementById('weatherTemp');
-                    if (tempEl) tempEl.textContent = (data.current.temp || 0) + '°C';
+                    if (tempEl) tempEl.textContent = (data.current.temp ?? 0) + '°C';
                     const cityEl = document.getElementById('weatherCity');
                     if (cityEl) cityEl.textContent = data.current.city + ', Việt Nam';
                     const statusEl = document.getElementById('weatherStatusText');
                     if (statusEl) statusEl.textContent = data.current.desc || 'Se lạnh, sương mù nhẹ';
+                    const humidityEl = document.getElementById('weatherHumidity');
+                    if (humidityEl && data.current.humidity !== undefined) humidityEl.textContent = data.current.humidity + '%';
+                    const windEl = document.getElementById('weatherWind');
+                    if (windEl && data.current.wind !== undefined) windEl.textContent = data.current.wind + ' km/h';
                     
-                    // Update advice
+                    // Update advice & score
                     if (data.current.advice) {
                         const adviceEl = document.getElementById('weatherAdvice');
                         if (adviceEl) adviceEl.textContent = data.current.advice;
+                    }
+                    if (data.current.scoreText) {
+                        const scoreEl = document.getElementById('weatherScore');
+                        if (scoreEl) scoreEl.textContent = data.current.scoreText;
                     }
                 }
 

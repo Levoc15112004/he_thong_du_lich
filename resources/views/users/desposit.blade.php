@@ -92,7 +92,41 @@
             
             <!-- LEFT: PAYMENT OPTIONS (GRID LAYOUT) -->
             <div class="lg:col-span-7">
-                <h2 class="text-xl font-extrabold text-slate-800 mb-6 flex items-center gap-3">
+                <h2 class="text-xl font-extrabold text-slate-800 mb-4 flex items-center gap-3">
+                    <i class="fa-solid fa-percent text-orange-500"></i> Chọn mức thanh toán
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <!-- 30% DEPOSIT -->
+                    <label class="payment-option cursor-pointer block h-full">
+                        <input type="radio" id="rate_30" name="payment_rate" value="30" class="hidden" checked>
+                        <div class="payment-card h-full relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-2 border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-1.5 overflow-hidden">
+                            <div class="card-ring absolute top-3 right-3 w-5 h-5 rounded-full bg-[#863c20] text-white flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-check text-[9px]"></i>
+                            </div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">Phổ biến</span>
+                            <h3 class="text-base font-bold text-slate-800 dark:text-white mt-1">Đặt cọc 30%</h3>
+                            <p class="text-sm font-extrabold text-[#863c20]">{{ number_format($deposit_amount) }}đ</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">70% còn lại thanh toán khi khởi hành</p>
+                        </div>
+                    </label>
+
+                    <!-- 100% FULL PAYMENT -->
+                    <label class="payment-option cursor-pointer block h-full">
+                        <input type="radio" id="rate_100" name="payment_rate" value="100" class="hidden">
+                        <div class="payment-card h-full relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-2 border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-1.5 overflow-hidden">
+                            <div class="card-ring absolute top-3 right-3 w-5 h-5 rounded-full bg-[#863c20] text-white flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-check text-[9px]"></i>
+                            </div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">Trọn gói</span>
+                            <h3 class="text-base font-bold text-slate-800 dark:text-white mt-1">Thanh toán 100%</h3>
+                            <p class="text-sm font-extrabold text-emerald-700">{{ number_format($total_price) }}đ</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Hoàn tất toàn bộ, xuất vé ngay</p>
+                        </div>
+                    </label>
+                </div>
+
+                <h2 class="text-xl font-extrabold text-slate-800 mb-4 flex items-center gap-3">
                     <i class="fa-solid fa-wallet text-orange-500"></i> Chọn phương thức giao dịch
                 </h2>
 
@@ -153,8 +187,8 @@
                         @endphp
                         <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center gap-5">
                             <div class="w-44 sm:w-48 bg-white p-2 rounded-xl shadow-xs border border-slate-200 shrink-0 flex items-center justify-center overflow-hidden">
-                                <img src="{{ $vietqrUrl }}"
-                                     onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='https://api.vietqr.io/image/{{ $bankId }}-{{ $accountNo }}-compact2.png?amount={{ (int)$deposit_amount }}&addInfo={{ rawurlencode('WANDERLUST DH' . $order->id) }}&accountName={{ rawurlencode($accountName) }}';}"
+                                <img id="vietqr-img" src="{{ $vietqrUrl }}"
+                                     onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='https://api.vietqr.io/image/{{ $bankId }}-{{ $accountNo }}-compact2.png?amount=' + (window.currentPayAmount || {{ (int)$deposit_amount }}) + '&addInfo={{ rawurlencode('WANDERLUST DH' . $order->id) }}&accountName={{ rawurlencode($accountName) }}';}"
                                      class="w-full h-auto object-contain" alt="VietQR {{ $bankId }}">
                             </div>
                             <div class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 w-full">
@@ -163,7 +197,7 @@
                                     <strong class="text-slate-900 dark:text-white font-mono text-sm tracking-wider">{{ $accountNo }}</strong>
                                 </p>
                                 <p><span class="text-slate-400">Chủ tài khoản:</span> <strong class="text-slate-900 dark:text-white">{{ $accountName }}</strong></p>
-                                <p><span class="text-slate-400">Số tiền cọc (30%):</span> <strong class="text-emerald-600 font-bold text-sm">{{ number_format($deposit_amount) }}đ</strong></p>
+                                <p><span id="qr-amount-label" class="text-slate-400">Số tiền cọc (30%):</span> <strong id="qr-amount-value" class="text-emerald-600 font-bold text-sm">{{ number_format($deposit_amount) }}đ</strong></p>
                                 <p><span class="text-slate-400">Nội dung CK:</span> <strong class="text-[#863c20] font-mono font-bold">WANDERLUST DH{{ $order->id }}</strong></p>
                             </div>
                         </div>
@@ -183,7 +217,7 @@
 
                         @if(!app()->environment('production') && config('services.vietqr.allow_test_pay', false))
                         <div class="pt-2 text-center">
-                            <a href="{{ route('vietqr.test.pay', $order->id) }}" class="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">
+                            <a id="vietqr-test-link" href="{{ route('vietqr.test.pay', $order->id) }}?rate=30" class="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">
                                 <i class="fa-solid fa-flask"></i> [Bấm vào đây để Test giả lập: Tiền đã về tài khoản]
                             </a>
                         </div>
@@ -202,9 +236,9 @@
                             </p>
                         </div>
 
-                        <a href="{{ route('tour.thankyou', $order->id) }}?method=cash" 
+                        <a id="cash-confirm-btn" href="{{ route('tour.thankyou', $order->id) }}?method=cash&rate=30" 
                            class="block w-full bg-[#863c20] hover:bg-[#a34c2a] text-white py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-colors shadow-xs">
-                            <i class="fa-solid fa-check-to-slot mr-2"></i> Xác nhận giữ chỗ & Nộp cọc tại văn phòng
+                            <i class="fa-solid fa-check-to-slot mr-2"></i> <span id="cash-confirm-text">Xác nhận giữ chỗ & Nộp cọc 30% tại văn phòng</span>
                         </a>
                     </div>
                 </div>
@@ -264,18 +298,18 @@
                         <div class="border-t border-slate-200 border-dashed pt-4 mt-1">
                             <div class="flex justify-between items-end">
                                 <div>
-                                    <span class="text-[10px] font-bold bg-amber-100 text-[#863c20] px-2 py-1 rounded font-medium">Tiền cọc cần nộp (30%)</span>
+                                    <span id="summary-pay-badge" class="text-[10px] font-bold bg-amber-100 text-[#863c20] px-2 py-1 rounded font-medium">Tiền cọc cần nộp (30%)</span>
                                 </div>
-                                <span class="text-2xl font-bold text-[#863c20]">{{ number_format($deposit_amount) }}₫</span>
+                                <span id="summary-pay-amount" class="text-2xl font-bold text-[#863c20]">{{ number_format($deposit_amount) }}₫</span>
                             </div>
                             <div class="flex justify-between items-center text-xs text-slate-500 mt-2">
                                 <span>Trạng thái thanh toán:</span>
-                                <span class="font-bold text-amber-600">Chờ nộp cọc (Chưa thanh toán)</span>
+                                <span class="font-bold text-amber-600">Chờ thanh toán</span>
                             </div>
                         </div>
                     </div>
 
-                    <p class="text-[10px] text-slate-400 font-medium text-center italic">
+                    <p id="summary-remain-note" class="text-[10px] text-slate-400 font-medium text-center italic">
                         Khoản còn lại (70% ~ {{ number_format($total_price - $deposit_amount) }}₫) sẽ thanh toán khi khởi hành.
                     </p>
                 </div>
@@ -285,6 +319,8 @@
 </div>
 
 <script>
+    const rate30Radio = document.getElementById('rate_30');
+    const rate100Radio = document.getElementById('rate_100');
     const bankRadio = document.getElementById('payment_bank');
     const cashRadio = document.getElementById('payment_cash');
 
@@ -292,6 +328,66 @@
     const cashWrapper = document.getElementById('wrapper-cash');
     const checkBtn = document.getElementById('btn-check-vietqr');
     const statusMsg = document.getElementById('vietqr-status-msg');
+
+    const depositAmount = {{ (int)$deposit_amount }};
+    const totalPrice = {{ (int)$total_price }};
+    const remainAmount = {{ (int)($total_price - $deposit_amount) }};
+    const vietqrBase = 'https://img.vietqr.io/image/{{ rawurlencode($bankId) }}-{{ rawurlencode($accountNo) }}-compact2.png';
+    const vietqrQuery = '&addInfo={{ rawurlencode("WANDERLUST DH" . $order->id) }}&accountName={{ rawurlencode($accountName) }}';
+
+    function formatVnd(num) {
+        return new Intl.NumberFormat('vi-VN').format(num);
+    }
+
+    function updatePaymentRate() {
+        const isFull = rate100Radio && rate100Radio.checked;
+        const rate = isFull ? 100 : 30;
+        const amount = isFull ? totalPrice : depositAmount;
+        window.currentPayAmount = amount;
+
+        const qrImg = document.getElementById('vietqr-img');
+        if (qrImg) {
+            delete qrImg.dataset.retried;
+            qrImg.src = `${vietqrBase}?amount=${amount}${vietqrQuery}`;
+        }
+
+        const qrLabel = document.getElementById('qr-amount-label');
+        const qrValue = document.getElementById('qr-amount-value');
+        if (qrLabel) qrLabel.textContent = isFull ? 'Số tiền thanh toán (100%):' : 'Số tiền cọc (30%):';
+        if (qrValue) qrValue.textContent = formatVnd(amount) + 'đ';
+
+        const summaryBadge = document.getElementById('summary-pay-badge');
+        const summaryAmount = document.getElementById('summary-pay-amount');
+        const remainNote = document.getElementById('summary-remain-note');
+        if (summaryBadge) {
+            summaryBadge.textContent = isFull ? 'Thanh toán toàn bộ (100%)' : 'Tiền cọc cần nộp (30%)';
+            summaryBadge.className = isFull
+                ? 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded font-medium'
+                : 'text-[10px] font-bold bg-amber-100 text-[#863c20] px-2 py-1 rounded font-medium';
+        }
+        if (summaryAmount) summaryAmount.textContent = formatVnd(amount) + '₫';
+        if (remainNote) {
+            remainNote.textContent = isFull
+                ? 'Hoàn tất 100% giá trị tour, không phát sinh thêm chi phí thanh toán.'
+                : `Khoản còn lại (70% ~ ${formatVnd(remainAmount)}₫) sẽ thanh toán khi khởi hành.`;
+        }
+
+        const cashBtn = document.getElementById('cash-confirm-btn');
+        const cashText = document.getElementById('cash-confirm-text');
+        if (cashBtn) cashBtn.href = `{{ route('tour.thankyou', $order->id) }}?method=cash&rate=${rate}`;
+        if (cashText) {
+            cashText.textContent = isFull
+                ? 'Xác nhận giữ chỗ & Thanh toán 100% tại văn phòng'
+                : 'Xác nhận giữ chỗ & Nộp cọc 30% tại văn phòng';
+        }
+
+        const testLink = document.getElementById('vietqr-test-link');
+        if (testLink) testLink.href = `{{ route('vietqr.test.pay', $order->id) }}?rate=${rate}`;
+    }
+
+    if (rate30Radio) rate30Radio.addEventListener('change', updatePaymentRate);
+    if (rate100Radio) rate100Radio.addEventListener('change', updatePaymentRate);
+    updatePaymentRate();
 
     function togglePaymentButtons() {
         if (bankWrapper) bankWrapper.classList.add('hidden');

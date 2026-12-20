@@ -104,8 +104,10 @@ class VietQRController extends Controller
                 if ($order->user_id) {
                     Notification::create([
                         'user_id' => $order->user_id,
-                        'title' => 'Thanh toán cọc VietQR thành công',
-                        'message' => "Đơn tour #{$order->id} ({$order->tour->name}) đã nhận được khoản thanh toán cọc " . number_format($amount, 0, ',', '.') . "đ qua VietQR. Vé giữ chỗ đã được kích hoạt!",
+                        'title' => $isFullPayment ? 'Thanh toán 100% VietQR thành công' : 'Thanh toán cọc 30% VietQR thành công',
+                        'message' => $isFullPayment
+                            ? "Đơn tour #{$order->id} ({$order->tour->name}) đã hoàn tất thanh toán 100% (" . number_format($amount, 0, ',', '.') . "đ) qua VietQR. Vé điện tử đã sẵn sàng!"
+                            : "Đơn tour #{$order->id} ({$order->tour->name}) đã nhận được khoản thanh toán cọc " . number_format($amount, 0, ',', '.') . "đ qua VietQR. Vé giữ chỗ đã được kích hoạt!",
                         'type' => 'payment',
                         'status' => 'unread',
                     ]);
@@ -116,7 +118,7 @@ class VietQRController extends Controller
                     Notification::create([
                         'user_id' => $admin->id,
                         'title' => "Biến động số dư VietQR: Đơn #{$order->id}",
-                        'message' => "Khách hàng {$order->name} đã chuyển khoản " . number_format($amount, 0, ',', '.') . "đ cọc cho tour #{$order->id} qua VietQR.",
+                        'message' => "Khách hàng {$order->name} đã chuyển khoản " . number_format($amount, 0, ',', '.') . "đ (" . ($isFullPayment ? '100%' : 'cọc 30%') . ") cho tour #{$order->id} qua VietQR.",
                         'type' => 'payment',
                         'status' => 'unread',
                     ]);
@@ -154,14 +156,16 @@ class VietQRController extends Controller
             'order_id' => $order->id,
             'status' => $order->status,
             'paid' => $isPaid,
-            'redirect_url' => route('tour.thankyou', $order->id) . '?method=bank',
+            'redirect_url' => $order->status == 2
+                ? route('tour.thankyou.final', $order->id)
+                : route('tour.thankyou', $order->id) . '?method=bank',
         ]);
     }
 
     /**
      * Giả lập thanh toán thành công (Phục vụ Demo / Test nhanh - chỉ bật khi không phải production và cấu hình cho phép)
      */
-    public function simulateSuccessPayment($order_id)
+    public function simulateSuccessPayment(Request $request, $order_id)
     {
         if (app()->environment('production') || !config('services.vietqr.allow_test_pay', false)) {
             abort(404);
@@ -172,12 +176,13 @@ class VietQRController extends Controller
             abort(403, 'Bạn không có quyền thao tác trên đơn hàng này.');
         }
 
-        $depositAmount = round($order->total_price * 0.3, 0);
+        $rate = (int) $request->query('rate', 30) === 100 ? 100 : 30;
+        $payAmount = $rate === 100 ? round($order->total_price, 0) : round($order->total_price * 0.3, 0);
         $expectedPass = config('services.vietqr.password') ?: env('VIETQR_PASSWORD');
 
         $dummyRequest = new Request([
             'bankaccount' => config('services.vietqr.account_no') ?: env('VIETQR_ACCOUNT_NO'),
-            'amount' => $depositAmount,
+            'amount' => $payAmount,
             'transType' => 'C',
             'content' => "WANDERLUST DH{$order->id}",
             'transactionid' => 'VQR_TEST_' . time(),
@@ -191,7 +196,11 @@ class VietQRController extends Controller
 
         $this->handleTransactionSync($dummyRequest);
 
-        return redirect()->route('tour.thankyou', $order->id)->with('success', 'Thanh toán cọc VietQR thành công! Tiền đã vào tài khoản và tour đã được kích hoạt.');
+        if ($rate === 100) {
+            return redirect()->route('tour.thankyou.final', $order->id)->with('success', 'Thanh toán 100% VietQR thành công! Vé điện tử đã được kích hoạt.');
+        }
+
+        return redirect()->route('tour.thankyou', $order->id)->with('success', 'Thanh toán cọc 30% VietQR thành công! Tiền đã vào tài khoản và tour đã được kích hoạt.');
     }
 
     /**

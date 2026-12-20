@@ -68,6 +68,8 @@ class WeatherController extends Controller
             'temp' => $preset['temp'],
             'desc' => $preset['desc'],
             'icon' => $preset['icon'],
+            'humidity' => $preset['humidity'] ?? 75,
+            'wind' => $preset['wind'] ?? 12,
             'advice' => $adviceData['advice'],
             'scoreText' => $adviceData['scoreText'],
             'scoreBg' => $adviceData['scoreBg'],
@@ -76,6 +78,7 @@ class WeatherController extends Controller
 
         $forecast = [];
         $icons = ['01d', '02d', '03d', '02d', '01d'];
+        $descs = ['Nắng ráo', 'Nắng nhẹ', 'Nhiều mây', 'Mát mẻ', 'Quang đãng'];
         for ($i = 1; $i <= 5; $i++) {
             $date = Carbon::now()->addDays($i)->format('d/m');
             $tempDiff = ($i % 2 === 0 ? 1 : -1) * ($i % 3);
@@ -83,6 +86,7 @@ class WeatherController extends Controller
                 'date' => $date,
                 'temp' => $preset['temp'] + $tempDiff,
                 'icon' => $icons[($i - 1) % count($icons)],
+                'desc' => $descs[($i - 1) % count($descs)],
             ];
         }
 
@@ -125,6 +129,8 @@ class WeatherController extends Controller
                             'temp' => round($data['list'][0]['main']['temp']),
                             'desc' => $data['list'][0]['weather'][0]['description'] ?? 'Mát mẻ',
                             'icon' => $data['list'][0]['weather'][0]['icon'] ?? '02d',
+                            'humidity' => $data['list'][0]['main']['humidity'] ?? 75,
+                            'wind' => isset($data['list'][0]['wind']['speed']) ? round($data['list'][0]['wind']['speed'] * 3.6) : 12,
                             'advice' => $adviceData['advice'],
                             'scoreText' => $adviceData['scoreText'],
                             'scoreBg' => $adviceData['scoreBg'],
@@ -138,6 +144,7 @@ class WeatherController extends Controller
                                 'date' => Carbon::parse($item['dt_txt'])->format('d/m'),
                                 'temp' => round($item['main']['temp']),
                                 'icon' => $item['weather'][0]['icon'] ?? '02d',
+                                'desc' => ucfirst($item['weather'][0]['description'] ?? 'Nắng ráo'),
                             ])
                             ->values();
 

@@ -183,12 +183,38 @@
                     <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">Khí Hậu & Thời Điểm Lý Tưởng Du Lịch</h2>
                     <p class="text-slate-500 text-sm mt-1">Thông tin khí tượng thực tế hỗ trợ Quý khách lên kế hoạch hành trình thuận lợi nhất</p>
                 </div>
-                <div>
-                    <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#faf8f5] dark:bg-[#1a1e22] border border-[#e8dfd1] dark:border-[#333d47]" id="weatherTabs">
-                        <button data-loc="Đà Lạt" class="weather-tab-btn active px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#863c20] text-white shadow-xs">Đà Lạt</button>
-                        <button data-loc="Sa Pa" class="weather-tab-btn px-4 py-2 rounded-lg text-xs font-medium transition-colors text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#252b31]">Sa Pa</button>
-                        <button data-loc="Phú Quốc" class="weather-tab-btn px-4 py-2 rounded-lg text-xs font-medium transition-colors text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#252b31]">Phú Quốc</button>
-                        <button data-loc="Đà Nẵng" class="weather-tab-btn px-4 py-2 rounded-lg text-xs font-medium transition-colors text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#252b31]">Đà Nẵng</button>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <form id="weatherSearchForm" class="flex items-center gap-2">
+                        <div class="relative flex-1 sm:w-56">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="weatherCityInput" list="weatherCitySuggestions"
+                                placeholder="Tra cứu tỉnh, thành phố..."
+                                class="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-[#1a1e22] border border-[#e8dfd1] dark:border-[#333d47] text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#863c20] focus:ring-2 focus:ring-[#863c20]/15 transition-colors">
+                            <datalist id="weatherCitySuggestions">
+                                <option value="Đà Lạt">
+                                <option value="Sa Pa">
+                                <option value="Phú Quốc">
+                                <option value="Đà Nẵng">
+                                <option value="Hà Nội">
+                                <option value="Hạ Long">
+                                <option value="Hà Giang">
+                                <option value="Hội An">
+                                <option value="Huế">
+                                <option value="TP. Hồ Chí Minh">
+                                <option value="Nha Trang">
+                            </datalist>
+                        </div>
+                        <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-[#863c20] hover:bg-[#a34c2a] text-white text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-cloud-sun"></i>
+                            <span>Tra cứu</span>
+                        </button>
+                    </form>
+                    <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#faf8f5] dark:bg-[#1a1e22] border border-[#e8dfd1] dark:border-[#333d47] overflow-x-auto" id="weatherTabs">
+                        <button type="button" data-loc="Đà Lạt" class="weather-tab-btn active px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#863c20] text-white shadow-xs whitespace-nowrap">Đà Lạt</button>
+                        <button type="button" data-loc="Sa Pa" class="weather-tab-btn px-4 py-2 rounded-lg text-xs font-medium transition-colors text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#252b31] whitespace-nowrap">Sa Pa</button>
+                        <button type="button" data-loc="Phú Quốc" class="weather-tab-btn px-4 py-2 rounded-lg text-xs font-medium transition-colors text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#252b31] whitespace-nowrap">Phú Quốc</button>
+                        <button type="button" data-loc="Đà Nẵng" class="weather-tab-btn px-4 py-2 rounded-lg text-xs font-medium transition-colors text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#252b31] whitespace-nowrap">Đà Nẵng</button>
                     </div>
                 </div>
             </div>
