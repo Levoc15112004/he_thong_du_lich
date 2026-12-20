@@ -10,17 +10,30 @@ use Illuminate\Support\Facades\Http;
 class WeatherController extends Controller
 {
     private static $cityPresets = [
-        'da lat' => ['city' => 'Đà Lạt', 'temp' => 19, 'desc' => 'Se lạnh, sương mù lãng mạn', 'icon' => '03d', 'weatherId' => 802],
-        'sa pa' => ['city' => 'Sa Pa', 'temp' => 15, 'desc' => 'Mát lạnh trong lành, săn mây lý tưởng', 'icon' => '04d', 'weatherId' => 803],
-        'sapa' => ['city' => 'Sa Pa', 'temp' => 15, 'desc' => 'Mát lạnh trong lành, săn mây lý tưởng', 'icon' => '04d', 'weatherId' => 803],
-        'phu quoc' => ['city' => 'Phú Quốc', 'temp' => 29, 'desc' => 'Nắng đẹp, biển xanh sóng êm', 'icon' => '01d', 'weatherId' => 800],
-        'da nang' => ['city' => 'Đà Nẵng', 'temp' => 27, 'desc' => 'Nắng ráo chan hòa, gió biển mát mẻ', 'icon' => '02d', 'weatherId' => 801],
-        'ha noi' => ['city' => 'Hà Nội', 'temp' => 24, 'desc' => 'Trời thu mát mẻ, nắng nhẹ dễ chịu', 'icon' => '02d', 'weatherId' => 801],
-        'ha long' => ['city' => 'Hạ Long', 'temp' => 25, 'desc' => 'Nắng dịu, mặt vịnh lặng như gương', 'icon' => '01d', 'weatherId' => 800],
-        'ha giang' => ['city' => 'Hà Giang', 'temp' => 18, 'desc' => 'Trời trong xanh, cảnh sắc đèo kỳ vĩ', 'icon' => '02d', 'weatherId' => 801],
-        'hoi an' => ['city' => 'Hội An', 'temp' => 26, 'desc' => 'Ấm áp, rực rỡ phố đèn lồng', 'icon' => '02d', 'weatherId' => 801],
-        'hue' => ['city' => 'Huế', 'temp' => 25, 'desc' => 'Dịu dàng mát lành, dạo sông Hương', 'icon' => '03d', 'weatherId' => 802],
-        'ho chi minh' => ['city' => 'TP. Hồ Chí Minh', 'temp' => 31, 'desc' => 'Nắng ấm nhiệt đới rạng rỡ', 'icon' => '01d', 'weatherId' => 800],
+        'da lat' => ['city' => 'Đà Lạt', 'temp' => 19, 'desc' => 'Se lạnh, sương mù lãng mạn', 'icon' => '03d', 'weatherId' => 802, 'humidity' => 82, 'wind' => 10],
+        'sa pa' => ['city' => 'Sa Pa', 'temp' => 15, 'desc' => 'Mát lạnh trong lành, săn mây lý tưởng', 'icon' => '04d', 'weatherId' => 803, 'humidity' => 85, 'wind' => 11],
+        'sapa' => ['city' => 'Sa Pa', 'temp' => 15, 'desc' => 'Mát lạnh trong lành, săn mây lý tưởng', 'icon' => '04d', 'weatherId' => 803, 'humidity' => 85, 'wind' => 11],
+        'phu quoc' => ['city' => 'Phú Quốc', 'temp' => 29, 'desc' => 'Nắng đẹp, biển xanh sóng êm', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 74, 'wind' => 14],
+        'da nang' => ['city' => 'Đà Nẵng', 'temp' => 27, 'desc' => 'Nắng ráo chan hòa, gió biển mát mẻ', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 72, 'wind' => 15],
+        'ha noi' => ['city' => 'Hà Nội', 'temp' => 24, 'desc' => 'Mát mẻ, nắng nhẹ dễ chịu', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 70, 'wind' => 12],
+        'ha long' => ['city' => 'Hạ Long', 'temp' => 25, 'desc' => 'Nắng dịu, mặt vịnh lặng như gương', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 76, 'wind' => 13],
+        'ha giang' => ['city' => 'Hà Giang', 'temp' => 18, 'desc' => 'Trời trong xanh, cảnh sắc đèo kỳ vĩ', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 79, 'wind' => 9],
+        'hoi an' => ['city' => 'Hội An', 'temp' => 26, 'desc' => 'Ấm áp, rực rỡ phố đèn lồng', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 75, 'wind' => 12],
+        'hue' => ['city' => 'Huế', 'temp' => 25, 'desc' => 'Dịu dàng mát lành, dạo sông Hương', 'icon' => '03d', 'weatherId' => 802, 'humidity' => 80, 'wind' => 11],
+        'ho chi minh' => ['city' => 'TP. Hồ Chí Minh', 'temp' => 31, 'desc' => 'Nắng ấm nhiệt đới rạng rỡ', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 68, 'wind' => 14],
+        'sai gon' => ['city' => 'TP. Hồ Chí Minh', 'temp' => 31, 'desc' => 'Nắng ấm nhiệt đới rạng rỡ', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 68, 'wind' => 14],
+        'nha trang' => ['city' => 'Nha Trang', 'temp' => 28, 'desc' => 'Nắng ấm, gió biển trong lành', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 73, 'wind' => 16],
+        'can tho' => ['city' => 'Cần Thơ', 'temp' => 30, 'desc' => 'Nắng ấm, thích hợp tham quan sông nước', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 77, 'wind' => 11],
+        'ninh binh' => ['city' => 'Ninh Bình', 'temp' => 23, 'desc' => 'Mát mẻ, lý tưởng đi thuyền Tràng An', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 75, 'wind' => 10],
+        'quy nhon' => ['city' => 'Quy Nhơn', 'temp' => 28, 'desc' => 'Nắng đẹp, biển xanh trong vắt', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 71, 'wind' => 15],
+        'vung tau' => ['city' => 'Vũng Tàu', 'temp' => 29, 'desc' => 'Nắng dịu, gió biển mát rượi', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 74, 'wind' => 17],
+        'phan thiet' => ['city' => 'Phan Thiết', 'temp' => 30, 'desc' => 'Nắng ráo, biển xanh cát trắng', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 69, 'wind' => 18],
+        'mui ne' => ['city' => 'Mũi Né', 'temp' => 30, 'desc' => 'Nắng ráo, gió biển lý tưởng', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 69, 'wind' => 18],
+        'hai phong' => ['city' => 'Hải Phòng', 'temp' => 24, 'desc' => 'Mát mẻ, nắng nhẹ dễ chịu', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 76, 'wind' => 14],
+        'quang binh' => ['city' => 'Quảng Bình', 'temp' => 26, 'desc' => 'Nắng nhẹ, thuận lợi khám phá hang động', 'icon' => '02d', 'weatherId' => 801, 'humidity' => 77, 'wind' => 12],
+        'phu yen' => ['city' => 'Phú Yên', 'temp' => 28, 'desc' => 'Nắng đẹp, hoa vàng trên cỏ xanh', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 72, 'wind' => 15],
+        'moc chau' => ['city' => 'Mộc Châu', 'temp' => 18, 'desc' => 'Se lạnh, không khí cao nguyên trong lành', 'icon' => '03d', 'weatherId' => 802, 'humidity' => 81, 'wind' => 9],
+        'con dao' => ['city' => 'Côn Đảo', 'temp' => 29, 'desc' => 'Nắng ấm, biển êm nước trong', 'icon' => '01d', 'weatherId' => 800, 'humidity' => 75, 'wind' => 16],
     ];
 
     public static function normalizeCity($raw)
@@ -39,25 +52,24 @@ class WeatherController extends Controller
         return strtr($raw, $trans);
     }
 
-    public static function getFallbackWeatherData($cityInput = 'Đà Lạt')
+    public static function getFallbackWeatherData($cityInput = 'Đà Lạt', bool $strict = false)
     {
         $normalized = self::normalizeCity($cityInput);
         $preset = null;
-        foreach (self::$cityPresets as $key => $val) {
-            if (str_contains($normalized, $key) || str_contains($key, $normalized)) {
-                $preset = $val;
-                break;
+        if (mb_strlen($normalized) >= 2 && !preg_match('/\d/', $normalized)) {
+            foreach (self::$cityPresets as $key => $val) {
+                if ($normalized === $key || str_contains($normalized, $key) || (mb_strlen($normalized) >= 3 && str_contains($key, $normalized))) {
+                    $preset = $val;
+                    break;
+                }
             }
         }
 
         if (! $preset) {
-            $preset = [
-                'city' => ucfirst($cityInput),
-                'temp' => 26,
-                'desc' => 'Nắng nhẹ dịu mát, thuận tiện du lịch',
-                'icon' => '02d',
-                'weatherId' => 801,
-            ];
+            if ($strict) {
+                return null;
+            }
+            $preset = self::$cityPresets['da lat'];
         }
 
         $instance = new self();
@@ -98,9 +110,12 @@ class WeatherController extends Controller
 
     public function searchAjax(Request $request)
     {
-        $city = $request->get('city', 'Đà Lạt');
-        if (! $city) {
-            $city = 'Đà Lạt';
+        $city = trim((string) $request->get('city', ''));
+        if ($city === '' || mb_strlen($city) < 2 || preg_match('/\d/', $city)) {
+            return response()->json([
+                'error' => true,
+                'message' => 'Địa danh không hợp lệ. Vui lòng nhập tên tỉnh hoặc thành phố (VD: Đà Lạt, Hà Nội, Phú Quốc...).',
+            ], 404);
         }
 
         $apiKey = config('services.openweather.key');
@@ -117,6 +132,13 @@ class WeatherController extends Controller
                         'units' => 'metric',
                         'lang' => 'vi',
                     ]);
+
+                if ($response->status() === 404) {
+                    return response()->json([
+                        'error' => true,
+                        'message' => "Không tìm thấy địa danh \"{$city}\". Vui lòng kiểm tra lại tên tỉnh/thành phố.",
+                    ], 404);
+                }
 
                 if ($response->successful()) {
                     $data = $response->json();
@@ -161,7 +183,15 @@ class WeatherController extends Controller
             }
         }
 
-        return response()->json(self::getFallbackWeatherData($city));
+        $fallback = self::getFallbackWeatherData($city, true);
+        if (! $fallback) {
+            return response()->json([
+                'error' => true,
+                'message' => "Không tìm thấy địa danh \"{$city}\". Vui lòng nhập tên tỉnh/thành phố hợp lệ tại Việt Nam.",
+            ], 404);
+        }
+
+        return response()->json($fallback);
     }
 
     public function getAdviceScore($weatherId, $temp)

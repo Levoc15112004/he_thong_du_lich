@@ -989,11 +989,11 @@
         async function fetchWeather(city, activeButton = null) {
             try {
                 const response = await fetch(`/weather/ajax?city=${encodeURIComponent(city)}`);
-                if (!response.ok) {
-                    showToast('Không tìm thấy thông tin thời tiết cho điểm đến này', 'warning');
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || data.error) {
+                    showToast(data.message || 'Không tìm thấy thông tin thời tiết cho điểm đến này', 'warning');
                     return;
                 }
-                const data = await response.json();
 
                 // Update active tab buttons
                 document.querySelectorAll('.weather-tab-btn').forEach(b => {

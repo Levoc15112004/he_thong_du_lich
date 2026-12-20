@@ -35,15 +35,27 @@ class BookingController extends Controller
             ->count();
 
         // Lấy order
-        $order = Order::find($order_id);
+        $order = Order::with('payments')->find($order_id);
 
         if (! $order) {
-            return back()->with('error', 'Không tìm thấy đơn hàng.');
+            return redirect()->route('user.tours')->with('error', 'Đơn hàng không tồn tại hoặc đã bị hủy do quá thời gian thanh toán 15 phút.');
         }
 
         if ((int) $order->user_id !== (int) Auth::id() && Auth::user()->role !== 'admin') {
             abort(403, 'Bạn không có quyền truy cập đơn hàng này.');
         }
+
+        // Tự động xóa đơn hàng nếu quá 15 phút mà chưa thanh toán
+        $hasPaid = in_array((int) $order->status, [1, 2], true)
+            || $order->payments->where('status', 1)->isNotEmpty();
+
+        if (! $hasPaid && $order->created_at && $order->created_at->lte(now()->subMinutes(15))) {
+            $order->delete();
+
+            return redirect()->route('user.tours')->with('error', 'Đơn hàng đã tự động bị xóa do quá thời gian thanh toán 15 phút. Vui lòng đặt lại tour.');
+        }
+
+        $expiresAtTimestamp = ($order->created_at ? $order->created_at->copy() : now())->addMinutes(15)->timestamp;
 
         // Lấy tour từ order
         $tour = Tour::find($order->tour_id);
@@ -84,7 +96,8 @@ class BookingController extends Controller
             'startDate',
             'user',
             'notifications',
-            'unreadCount'
+            'unreadCount',
+            'expiresAtTimestamp'
         ));
     }
 

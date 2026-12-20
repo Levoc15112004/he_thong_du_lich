@@ -146,16 +146,36 @@ class VietQRController extends Controller
     {
         $order = Order::with('payments')->find($order_id);
         if (!$order) {
-            return response()->json(['paid' => false, 'status' => -1], 404);
+            return response()->json([
+                'paid' => false,
+                'expired' => true,
+                'status' => -1,
+                'message' => 'Đơn hàng đã hết hạn thanh toán (15 phút) và đã được tự động xóa.',
+                'redirect_url' => route('user.tours'),
+            ], 200);
         }
 
         $hasSuccess = $order->payments->where('status', 1)->count() > 0;
         $isPaid = ($order->status == 1 || $order->status == 2 || $hasSuccess);
 
+        if (!$isPaid && $order->created_at && $order->created_at->lte(now()->subMinutes(15))) {
+            $order->delete();
+
+            return response()->json([
+                'order_id' => $order_id,
+                'status' => -1,
+                'paid' => false,
+                'expired' => true,
+                'message' => 'Đơn hàng đã hết hạn thanh toán (15 phút) và đã được tự động xóa.',
+                'redirect_url' => route('user.tours'),
+            ]);
+        }
+
         return response()->json([
             'order_id' => $order->id,
             'status' => $order->status,
             'paid' => $isPaid,
+            'expired' => false,
             'redirect_url' => $order->status == 2
                 ? route('tour.thankyou.final', $order->id)
                 : route('tour.thankyou', $order->id) . '?method=bank',

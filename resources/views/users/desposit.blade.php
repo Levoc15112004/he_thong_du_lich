@@ -312,6 +312,13 @@
                     <p id="summary-remain-note" class="text-[10px] text-slate-400 font-medium text-center italic">
                         Khoản còn lại (70% ~ {{ number_format($total_price - $deposit_amount) }}₫) sẽ thanh toán khi khởi hành.
                     </p>
+
+                    <div id="order-countdown-box" class="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs">
+                        <span class="font-semibold text-rose-700 flex items-center gap-1.5">
+                            <i class="fa-regular fa-clock"></i> Thời gian giữ chỗ còn lại:
+                        </span>
+                        <span id="order-countdown-timer" class="font-mono font-extrabold text-sm text-rose-600">15:00</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -442,6 +449,8 @@
             .then(data => {
                 if (data.paid) {
                     handlePaymentConfirmed(data.redirect_url);
+                } else if (data.expired) {
+                    handleOrderExpired(data.message, data.redirect_url);
                 } else if (isManual && statusMsg) {
                     statusMsg.className = 'rounded-xl border border-amber-200 bg-amber-50 text-amber-800 px-4 py-3 text-xs font-semibold';
                     statusMsg.innerHTML = '<i class="fa-solid fa-clock mr-1.5"></i> Hệ thống chưa ghi nhận giao dịch chuyển khoản cho đơn <strong>#{{ $order->id }}</strong>. Vui lòng chuyển đúng số tiền và nội dung <strong class="font-mono">WANDERLUST DH{{ $order->id }}</strong>, sau đó đợi vài giây hoặc bấm kiểm tra lại.';
@@ -469,5 +478,39 @@
 
     // Tự động kiểm tra mỗi 3 giây khi khách quét mã VietQR
     const pollingInterval = setInterval(() => checkPaymentStatus(false), 3000);
+
+    // ================= ĐẾM NGƯỢC 15 PHÚT TỰ ĐỘNG HỦY/XÓA ĐƠN =================
+    const expiresAtMs = {{ ($expiresAtTimestamp ?? now()->addMinutes(15)->timestamp) * 1000 }};
+    const timerEl = document.getElementById('order-countdown-timer');
+
+    function handleOrderExpired(msg, redirectUrl) {
+        if (isRedirecting) return;
+        isRedirecting = true;
+        clearInterval(pollingInterval);
+        clearInterval(countdownInterval);
+
+        if (timerEl) timerEl.textContent = '00:00';
+        if (typeof showToast === 'function') {
+            showToast(msg || 'Đơn hàng đã hết hạn thanh toán (15 phút) và đã được tự động xóa.', 'warning');
+        }
+        setTimeout(() => {
+            window.location.href = redirectUrl || '{{ route("user.tours") }}';
+        }, 1500);
+    }
+
+    function updateCountdown() {
+        const diffSec = Math.floor((expiresAtMs - Date.now()) / 1000);
+        if (diffSec <= 0) {
+            if (timerEl) timerEl.textContent = '00:00';
+            checkPaymentStatus(false);
+            return;
+        }
+        const mins = String(Math.floor(diffSec / 60)).padStart(2, '0');
+        const secs = String(diffSec % 60).padStart(2, '0');
+        if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+    }
+
+    updateCountdown();
+    const countdownInterval = setInterval(updateCountdown, 1000);
 </script>
 @endsection
