@@ -424,26 +424,49 @@
                                     <span class="text-[11px] font-bold text-rose-600 bg-rose-100 px-2.5 py-1 rounded-full">{{ $unreadCount }} chưa đọc</span>
                                 @endif
                             </div>
-                            <div class="max-h-[320px] overflow-y-auto no-scrollbar pb-2">
+                            <div class="max-h-[360px] overflow-y-auto no-scrollbar pb-2">
                                 @forelse($notifications as $notification)
-                                    <a href="{{ route('user.notifications.read', $notification->id) }}" class="block p-4 border-b border-slate-50/50 hover:bg-[#faf6f0]/50 transition-colors {{ $notification->status === 'unread' ? 'bg-[#faf6f0]/30' : '' }}">
+                                    @php
+                                        $notiOrderId = null;
+                                        if (preg_match('/#(\d+)/', $notification->message . ' ' . $notification->title, $m)) {
+                                            $notiOrderId = $m[1];
+                                        }
+                                        $notiActionUrl = null;
+                                        if ($notiOrderId && (str_contains(mb_strtolower($notification->title . ' ' . $notification->message), 'thanh toán') || str_contains(mb_strtolower($notification->title . ' ' . $notification->message), 'cọc') || $notification->type === 'payment')) {
+                                            $notiActionUrl = route('user.tour.deposit', $notiOrderId);
+                                        } elseif ($notiOrderId) {
+                                            $notiActionUrl = route('user.tours.booked');
+                                        }
+                                    @endphp
+                                    <button type="button"
+                                        class="notification-item-btn w-full text-left block p-4 border-b border-slate-50/50 hover:bg-[#faf6f0]/50 transition-colors {{ $notification->status === 'unread' ? 'bg-[#faf6f0]/30' : '' }}"
+                                        data-id="{{ $notification->id }}"
+                                        data-title="{{ $notification->title }}"
+                                        data-message="{{ $notification->message }}"
+                                        data-time="{{ $notification->created_at->diffForHumans() }}"
+                                        data-read-url="{{ route('user.notifications.read', $notification->id) }}"
+                                        data-action-url="{{ $notiActionUrl ?? '' }}"
+                                        data-unread="{{ $notification->status === 'unread' ? '1' : '0' }}">
                                         <div class="flex gap-3.5">
-                                            <div class="w-10 h-10 rounded-full {{ $notification->status === 'unread' ? 'bg-orange-500 shadow-md shadow-xs text-white' : 'bg-slate-100 text-slate-400' }} flex items-center justify-center shrink-0">
+                                            <div class="noti-icon w-10 h-10 rounded-full {{ $notification->status === 'unread' ? 'bg-orange-500 shadow-md shadow-xs text-white' : 'bg-slate-100 text-slate-400' }} flex items-center justify-center shrink-0">
                                                 <i class="fa-solid fa-bell text-sm"></i>
                                             </div>
-                                            <div class="flex-1">
-                                                <p class="text-sm text-slate-800 {{ $notification->status === 'unread' ? 'font-bold' : 'font-medium' }}">
+                                            <div class="flex-1 min-w-0">
+                                                <p class="noti-title text-sm text-slate-800 {{ $notification->status === 'unread' ? 'font-bold' : 'font-medium' }}">
                                                     {{ $notification->title }}
                                                 </p>
-                                                <p class="text-[13px] text-slate-500 mt-1 line-clamp-2 leading-snug">
+                                                <p class="text-[13px] text-slate-600 mt-1 leading-snug whitespace-normal break-words">
                                                     {{ $notification->message }}
                                                 </p>
-                                                <span class="text-[10px] text-slate-400 mt-1.5 block font-medium">
-                                                    {{ $notification->created_at->diffForHumans() }}
-                                                </span>
+                                                <div class="flex items-center justify-between mt-1.5">
+                                                    <span class="text-[10px] text-slate-400 font-medium">
+                                                        {{ $notification->created_at->diffForHumans() }}
+                                                    </span>
+                                                    <span class="text-[10px] font-semibold text-[#863c20]">Xem chi tiết →</span>
+                                                </div>
                                             </div>
                                         </div>
-                                    </a>
+                                    </button>
                                 @empty
                                     <div class="py-12 flex flex-col items-center justify-center text-slate-400">
                                         <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-3">
@@ -1383,6 +1406,104 @@
         document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
             btn.addEventListener('click', toggleTheme);
         });
+
+        // Notification Detail Modal (đọc đầy đủ nội dung trước khi chuyển sang thanh toán)
+        (function() {
+            const modal = document.getElementById('notificationDetailModal');
+            if (!modal) return;
+            const titleEl = document.getElementById('notiModalTitle');
+            const msgEl = document.getElementById('notiModalMessage');
+            const timeEl = document.getElementById('notiModalTime');
+            const actionLink = document.getElementById('notiModalActionLink');
+            const closeBtns = modal.querySelectorAll('[data-close-noti-modal]');
+
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            closeBtns.forEach(btn => btn.addEventListener('click', closeModal));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            document.querySelectorAll('.notification-item-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    titleEl.textContent = btn.dataset.title || 'Thông báo';
+                    msgEl.textContent = btn.dataset.message || '';
+                    timeEl.textContent = btn.dataset.time || '';
+
+                    const actionUrl = btn.dataset.actionUrl || '';
+                    if (actionUrl) {
+                        actionLink.href = actionUrl;
+                        actionLink.classList.remove('hidden');
+                    } else {
+                        actionLink.classList.add('hidden');
+                    }
+
+                    // Đóng dropdown thông báo nếu đang mở
+                    const dropdown = document.getElementById('notificationDropdownMenu');
+                    if (dropdown) {
+                        dropdown.classList.add('opacity-0', 'invisible');
+                        dropdown.classList.remove('opacity-100', 'visible');
+                    }
+
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+
+                    // Đánh dấu đã đọc ngầm qua AJAX
+                    if (btn.dataset.unread === '1' && btn.dataset.readUrl) {
+                        btn.dataset.unread = '0';
+                        btn.classList.remove('bg-[#faf6f0]/30');
+                        const icon = btn.querySelector('.noti-icon');
+                        if (icon) {
+                            icon.classList.remove('bg-orange-500', 'text-white', 'shadow-md', 'shadow-xs');
+                            icon.classList.add('bg-slate-100', 'text-slate-400');
+                        }
+                        const title = btn.querySelector('.noti-title');
+                        if (title) {
+                            title.classList.remove('font-bold');
+                            title.classList.add('font-medium');
+                        }
+                        fetch(btn.dataset.readUrl, {
+                            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                        }).catch(() => {});
+                    }
+                });
+            });
+        })();
     </script>
+
+    <!-- Notification Detail Modal -->
+    <div id="notificationDetailModal" class="hidden fixed inset-0 z-[9999] items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-[#1a1e22] rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 bg-[#faf6f0] dark:bg-[#231b17]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[#863c20] text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bell text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 id="notiModalTitle" class="text-base font-bold text-slate-900 dark:text-white leading-snug">Thông báo</h3>
+                        <span id="notiModalTime" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
+                    </div>
+                </div>
+                <button type="button" data-close-noti-modal class="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-slate-500 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5">
+                <p id="notiModalMessage" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line break-words"></p>
+            </div>
+            <div class="px-5 pb-5 pt-2 flex items-center justify-end gap-2.5">
+                <button type="button" data-close-noti-modal class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
+                    Đóng
+                </button>
+                <a id="notiModalActionLink" href="#" class="hidden px-4 py-2.5 rounded-xl bg-[#863c20] hover:bg-[#a34c2a] text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span>Đi tới thanh toán</span>
+                </a>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

@@ -391,6 +391,10 @@ class HomeController extends Controller
             ]);
         }
 
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json(['success' => true]);
+        }
+
         return redirect()->back();
     }
 
