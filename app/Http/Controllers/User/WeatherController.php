@@ -120,24 +120,76 @@ class WeatherController extends Controller
 
         $apiKey = config('services.openweather.key');
         $normalizedCity = self::normalizeCity($city);
-        $searchQuery = ucfirst($normalizedCity) . ',VN';
+        $compactCity = str_replace(' ', '', $normalizedCity);
 
         if ($apiKey) {
             try {
-                $response = Http::timeout(5)
-                    ->withOptions(['verify' => false])
-                    ->get('https://api.openweathermap.org/data/2.5/forecast', [
-                        'q' => $searchQuery,
-                        'appid' => $apiKey,
-                        'units' => 'metric',
-                        'lang' => 'vi',
-                    ]);
+                $response = null;
 
-                if ($response->status() === 404) {
-                    return response()->json([
-                        'error' => true,
-                        'message' => "Không tìm thấy địa danh \"{$city}\". Vui lòng kiểm tra lại tên tỉnh/thành phố.",
-                    ], 404);
+                // 1. Dùng Geocoding API của OpenWeatherMap để tìm chính xác tọa độ (hỗ trợ cả "hải phòng", "hà nội", "tp hcm"...)
+                $geoQueries = array_unique(array_filter([
+                    $city . ',VN',
+                    ucwords($normalizedCity) . ',VN',
+                    ucfirst($compactCity) . ',VN',
+                ]));
+
+                $lat = null;
+                $lon = null;
+                $resolvedName = null;
+
+                foreach ($geoQueries as $geoQ) {
+                    $geoRes = Http::timeout(5)
+                        ->withOptions(['verify' => false])
+                        ->get('https://api.openweathermap.org/geo/1.0/direct', [
+                            'q' => $geoQ,
+                            'limit' => 1,
+                            'appid' => $apiKey,
+                        ]);
+
+                    if ($geoRes->successful()) {
+                        $geoData = $geoRes->json();
+                        if (! empty($geoData[0]['lat']) && ! empty($geoData[0]['lon'])) {
+                            $lat = $geoData[0]['lat'];
+                            $lon = $geoData[0]['lon'];
+                            $resolvedName = $geoData[0]['local_names']['vi'] ?? ($geoData[0]['name'] ?? $city);
+                            break;
+                        }
+                    }
+                }
+
+                if ($lat !== null && $lon !== null) {
+                    $response = Http::timeout(5)
+                        ->withOptions(['verify' => false])
+                        ->get('https://api.openweathermap.org/data/2.5/forecast', [
+                            'lat' => $lat,
+                            'lon' => $lon,
+                            'appid' => $apiKey,
+                            'units' => 'metric',
+                            'lang' => 'vi',
+                        ]);
+                } else {
+                    // 2. Thử trực tiếp endpoint forecast với tên chuẩn hóa và tên viết liền (VD: Haiphong,VN)
+                    foreach (array_unique([ucwords($normalizedCity) . ',VN', ucfirst($compactCity) . ',VN']) as $qTry) {
+                        $tryRes = Http::timeout(5)
+                            ->withOptions(['verify' => false])
+                            ->get('https://api.openweathermap.org/data/2.5/forecast', [
+                                'q' => $qTry,
+                                'appid' => $apiKey,
+                                'units' => 'metric',
+                                'lang' => 'vi',
+                            ]);
+                        if ($tryRes->successful()) {
+                            $response = $tryRes;
+                            break;
+                        }
+                    }
+
+                    if (! $response) {
+                        return response()->json([
+                            'error' => true,
+                            'message' => "Không tìm thấy địa danh \"{$city}\". Vui lòng kiểm tra lại tên tỉnh/thành phố.",
+                        ], 404);
+                    }
                 }
 
                 if ($response->successful()) {
@@ -147,7 +199,7 @@ class WeatherController extends Controller
                         $adviceData = $this->getAdviceScore($weatherId, round($data['list'][0]['main']['temp']));
 
                         $current = [
-                            'city' => $data['city']['name'] ?? $city,
+                            'city' => $resolvedName ?: ($data['city']['name'] ?? $city),
                             'temp' => round($data['list'][0]['main']['temp']),
                             'desc' => $data['list'][0]['weather'][0]['description'] ?? 'Mát mẻ',
                             'icon' => $data['list'][0]['weather'][0]['icon'] ?? '02d',
