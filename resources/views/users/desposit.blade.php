@@ -215,6 +215,16 @@
 
                         <div id="vietqr-status-msg" class="hidden rounded-xl border px-4 py-3 text-xs font-semibold"></div>
 
+                        <form action="{{ route('vietqr.confirm.manual', $order->id) }}" method="POST" class="pt-1">
+                            @csrf
+                            <input type="hidden" name="rate" id="manual-transfer-rate" value="30">
+                            <button type="submit"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 px-5 rounded-xl font-bold text-xs sm:text-sm text-center transition-colors shadow-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Tôi đã chuyển khoản — Gửi Admin xác nhận</span>
+                            </button>
+                        </form>
+
                         @if(!app()->environment('production') && config('services.vietqr.allow_test_pay', false))
                         <div class="pt-2 text-center">
                             <a id="vietqr-test-link" href="{{ route('vietqr.test.pay', $order->id) }}?rate=30" class="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">

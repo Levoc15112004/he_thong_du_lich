@@ -1408,7 +1408,7 @@
         });
 
         // Notification Detail Modal (đọc đầy đủ nội dung trước khi chuyển sang thanh toán)
-        (function() {
+        document.addEventListener('DOMContentLoaded', function() {
             const modal = document.getElementById('notificationDetailModal');
             if (!modal) return;
             const titleEl = document.getElementById('notiModalTitle');
@@ -1471,7 +1471,7 @@
                     }
                 });
             });
-        })();
+        });
     </script>
 
     <!-- Notification Detail Modal -->

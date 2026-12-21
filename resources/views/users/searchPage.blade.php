@@ -15,10 +15,18 @@
                 Kết Quả Tìm Kiếm Tour
             </div>
             <h1 class="font-serif mb-3">
-                Tìm Thấy {{ $tours->total() }} Hành Trình Phù Hợp
+                @if($tours->total() > 0)
+                    Tìm Thấy {{ $tours->total() }} Hành Trình Phù Hợp
+                @else
+                    Không Tìm Thấy Hành Trình Phù Hợp
+                @endif
             </h1>
             <p class="text-slate-600 dark:text-slate-300 font-normal text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Khám phá các tour du lịch trọn gói chất lượng cao cùng Wanderlust với lịch trình linh hoạt và giá ưu đãi nhất.
+                @if(!empty($keyword))
+                    Kết quả tìm kiếm cho từ khóa <span class="font-bold text-[#b85e3a]">"{{ $keyword }}"</span>.
+                @else
+                    Khám phá các tour du lịch trọn gói chất lượng cao cùng Wanderlust với lịch trình linh hoạt và giá ưu đãi nhất.
+                @endif
             </p>
         </div>
     </section>
@@ -32,7 +40,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                         <input type="text" name="keyword" value="{{ request('keyword', $keyword ?? '') }}"
-                            placeholder="Tên tour, điểm đến, điểm khởi hành..."
+                            placeholder="Tên tour, điểm đến..."
                             class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-[#b85e3a]">
                     </div>
                 </div>
@@ -137,11 +145,24 @@
                     <div class="w-20 h-20 bg-orange-50 dark:bg-orange-950/60 rounded-full flex items-center justify-center mx-auto mb-4 text-orange-500 text-3xl">
                         <i class="fas fa-search"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Không Tìm Thấy Tour Nào</h3>
-                    <p class="text-slate-500 dark:text-slate-400 font-medium mb-6">Rất tiếc, chúng tôi chưa tìm thấy hành trình phù hợp với từ khóa của bạn. Hãy thử tìm địa danh khác nhé!</p>
-                    <a href="{{ route('user.home') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#863c20] text-white font-bold text-sm shadow-md shadow-xs hover:bg-[#a34c2a] transition-colors">
-                        Trở Về Trang Chủ
-                    </a>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                        @if(!empty($keyword))
+                            Không tìm thấy tour nào cho "{{ $keyword }}"
+                        @else
+                            Không Tìm Thấy Tour Nào
+                        @endif
+                    </h3>
+                    <p class="text-slate-500 dark:text-slate-400 font-medium mb-6">
+                        Rất tiếc, hiện tại hệ thống chưa có tour phù hợp với yêu cầu của bạn. Hãy thử tìm kiếm với điểm đến khác hoặc xem tất cả hành trình nhé!
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <a href="{{ route('user.tours') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#b85e3a] text-white font-bold text-sm shadow-xs hover:bg-[#a34c2a] transition-colors">
+                            Xem Tất Cả Tour
+                        </a>
+                        <a href="{{ route('user.home') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white font-bold text-sm hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+                            Trở Về Trang Chủ
+                        </a>
+                    </div>
                 </div>
             @endforelse
         </div>

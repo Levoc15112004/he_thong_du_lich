@@ -180,4 +180,18 @@ class AdminController extends Controller
 
         return redirect()->route('admin.home');
     }
+
+    public function resetDemoData()
+    {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('db:seed', [
+                '--class' => 'CleanAndSeedDemoDataSeeder',
+                '--force' => true,
+            ]);
+
+            return redirect()->route('admin.home')->with('success', 'Đã dọn dẹp dữ liệu rác và tạo 18 đơn đặt tour + 15 đánh giá mẫu thành công!');
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.home')->with('error', 'Lỗi khi làm mới dữ liệu: ' . $e->getMessage());
+        }
+    }
 }

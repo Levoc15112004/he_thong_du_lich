@@ -27,8 +27,63 @@
         </a>
     </div>
 
-    <!-- RIGHT: Theme Switcher & User -->
+    <!-- RIGHT: Theme Switcher, Notifications & User -->
     <div class="flex items-center gap-2 sm:gap-4">
+
+        @php
+            $adminNotifications = Auth::check()
+                ? \App\Models\Notification::where('user_id', Auth::id())->orderByDesc('created_at')->take(15)->get()
+                : collect();
+            $adminUnreadCount = $adminNotifications->where('status', 'unread')->count();
+        @endphp
+
+        <!-- Admin Notifications Dropdown -->
+        <div class="relative">
+            <button type="button" id="adminNotiBtn"
+                class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer shadow-sm"
+                title="Thông báo quản trị">
+                <i class="fa-regular fa-bell text-base pointer-events-none"></i>
+                @if($adminUnreadCount > 0)
+                    <span id="adminNotiBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center pointer-events-none">
+                        {{ $adminUnreadCount }}
+                    </span>
+                @endif
+            </button>
+
+            <div id="adminNotiDropdown"
+                class="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl rounded-2xl opacity-0 invisible transition-all duration-150 z-50 overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/60">
+                    <h4 class="text-sm font-bold text-slate-800 dark:text-white">Thông báo hệ thống</h4>
+                    @if($adminUnreadCount > 0)
+                        <span class="text-[11px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full">{{ $adminUnreadCount }} mới</span>
+                    @endif
+                </div>
+                <div class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700">
+                    @forelse($adminNotifications as $noti)
+                        @php
+                            $notiUrl = route('admin.orders.index');
+                            if (preg_match('/#(\d+)/', $noti->message . ' ' . $noti->title, $nm)) {
+                                $notiUrl = route('admin.orders.show', $nm[1]);
+                            }
+                        @endphp
+                        <a href="{{ $notiUrl }}"
+                           class="block px-4 py-3 hover:bg-orange-50/60 dark:hover:bg-slate-700/60 transition-colors {{ $noti->status === 'unread' ? 'bg-orange-50/30 dark:bg-slate-700/30' : '' }}">
+                            <p class="text-xs font-bold text-slate-800 dark:text-white">{{ $noti->title }}</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">{{ $noti->message }}</p>
+                            <div class="flex items-center justify-between mt-1.5">
+                                <span class="text-[10px] text-slate-400">{{ $noti->created_at?->diffForHumans() }}</span>
+                                <span class="text-[10px] font-semibold text-[#863c20]">Xem đơn →</span>
+                            </div>
+                        </a>
+                    @empty
+                        <div class="py-10 text-center text-slate-400 text-xs">
+                            <i class="fa-regular fa-bell-slash text-2xl mb-2 block"></i>
+                            Chưa có thông báo nào
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
 
         <!-- Dark / Light Mode Toggle Button -->
         <button type="button" class="theme-toggle-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer shadow-sm" title="Chuyển đổi giao diện Sáng / Tối" aria-label="Toggle Dark Mode">
@@ -97,6 +152,24 @@
             document.addEventListener('click', function() {
                 menu.classList.add('opacity-0', 'invisible');
                 menu.classList.remove('opacity-100', 'visible');
+            });
+        }
+
+        const adminNotiBtn = document.getElementById('adminNotiBtn');
+        const adminNotiDropdown = document.getElementById('adminNotiDropdown');
+        if (adminNotiBtn && adminNotiDropdown) {
+            adminNotiBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                adminNotiDropdown.classList.toggle('opacity-100');
+                adminNotiDropdown.classList.toggle('visible');
+                adminNotiDropdown.classList.toggle('opacity-0');
+                adminNotiDropdown.classList.toggle('invisible');
+            });
+            document.addEventListener('click', function(e) {
+                if (!adminNotiDropdown.contains(e.target) && e.target !== adminNotiBtn) {
+                    adminNotiDropdown.classList.add('opacity-0', 'invisible');
+                    adminNotiDropdown.classList.remove('opacity-100', 'visible');
+                }
             });
         }
 

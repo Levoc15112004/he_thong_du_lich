@@ -20,6 +20,35 @@
     
     <div class="content-wrapper bg-transparent dark:bg-transparent min-h-screen">
       <main class="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8 max-w-[120rem] mx-auto">
+        @if (session('success'))
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-semibold text-emerald-700 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>{{ session('success') }}</span>
+          </div>
+        @endif
+        @if (session('error'))
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3.5 text-sm font-semibold text-rose-700 flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>{{ session('error') }}</span>
+          </div>
+        @endif
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Tổng quan hệ thống</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Số liệu doanh thu, đơn đặt tour và người dùng theo thời gian thực</p>
+          </div>
+          <form action="{{ route('admin.demo.reset') }}" method="POST"
+                onsubmit="return confirm('Thao tác này sẽ xóa toàn bộ đơn đặt tour & đánh giá cũ và tạo lại 18 đơn đặt tour + 15 đánh giá mẫu sạch đẹp (giữ nguyên Admin và danh sách Tour). Bạn chắc chắn chứ?')">
+            @csrf
+            <button type="submit"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#863c20] hover:bg-[#a34c2a] text-white text-xs font-bold shadow-xs transition-colors">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Làm mới & Tạo dữ liệu mẫu</span>
+            </button>
+          </form>
+        </div>
+
         <!-- KPI Statistics Row: 4 Metric Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           
@@ -413,11 +442,11 @@
     let lblRev = [];
     let dtaRev = [];
     if(dbMonthlyRevenue.length > 0) {
-        lblRev = dbMonthlyRevenue.map(item => item.month + '/' + item.year);
+        lblRev = dbMonthlyRevenue.map(item => 'T' + item.month + '/' + item.year);
         dtaRev = dbMonthlyRevenue.map(item => Number(item.total) || 0);
     } else {
-        lblRev = ['01/09', '05/09', '09/09', '13/09', '17/09', '21/09', '25/09', '29/09'];
-        dtaRev = [280000000, 390000000, 310000000, 480000000, 560000000, 490000000, 620000000, 680000000];
+        lblRev = ['Tháng hiện tại'];
+        dtaRev = [{{ (float)($totalRevenue ?? 0) }}];
     }
     const tgtRev = dtaRev.map(v => Math.round(v * 0.85));
 

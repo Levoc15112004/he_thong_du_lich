@@ -53,6 +53,7 @@ Route::get('logout-admin', [AdminController::class, 'logout'])->name('logout.adm
 Route::middleware('checkAdmin')->prefix('admin')->group(function () {
 
     Route::get('/', [AdminController::class, 'home'])->name('admin.home');
+    Route::post('reset-demo-data', [AdminController::class, 'resetDemoData'])->name('admin.demo.reset');
     Route::resource('categories', CategoryController::class)->except(['show']);
     Route::post('categories/reorder', [CategoryController::class, 'reorder'])->name('categories.reorder');
 
@@ -223,6 +224,7 @@ Route::middleware('checkUser')->group(function () {
     Route::post('/tour/deposit/pay', [BookingController::class, 'processPayment'])->name('user.tour.deposit.pay');
     Route::get('/payment/final/{order_id}', [BookingController::class, 'showFinalPaymentPage'])->name('user.payment.final');
     Route::get('/order/test-vietqr-pay/{order_id}', [\App\Http\Controllers\User\VietQRController::class, 'simulateSuccessPayment'])->name('vietqr.test.pay');
+    Route::post('/order/confirm-transfer/{order_id}', [\App\Http\Controllers\User\VietQRController::class, 'confirmManualTransfer'])->name('vietqr.confirm.manual');
 
     Route::post('/paypal/create-order/{order_id}', [PayPalController::class, 'createPayment'])->name('paypal.create');
     // Capture thanh toán 30%

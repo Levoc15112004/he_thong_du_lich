@@ -45,17 +45,12 @@ class BookingController extends Controller
             abort(403, 'Bạn không có quyền truy cập đơn hàng này.');
         }
 
-        // Tự động xóa đơn hàng nếu quá 15 phút mà chưa thanh toán
-        $hasPaid = in_array((int) $order->status, [1, 2], true)
-            || $order->payments->where('status', 1)->isNotEmpty();
-
-        if (! $hasPaid && $order->created_at && $order->created_at->lte(now()->subMinutes(15))) {
-            $order->delete();
-
-            return redirect()->route('user.tours')->with('error', 'Đơn hàng đã tự động bị xóa do quá thời gian thanh toán 15 phút. Vui lòng đặt lại tour.');
+        if (in_array((int) $order->status, [4, 5], true)) {
+            return redirect()->route('user.tours.booked')->with('error', 'Đơn hàng #' . $order->id . ' đã bị hủy, không thể thanh toán.');
         }
 
-        $expiresAtTimestamp = ($order->created_at ? $order->created_at->copy() : now())->addMinutes(15)->timestamp;
+        // Gia hạn thời gian đếm ngược 15 phút kể từ hiện tại nếu đơn chưa thanh toán
+        $expiresAtTimestamp = now()->addMinutes(15)->timestamp;
 
         // Lấy tour từ order
         $tour = Tour::find($order->tour_id);

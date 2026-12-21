@@ -158,19 +158,6 @@ class VietQRController extends Controller
         $hasSuccess = $order->payments->where('status', 1)->count() > 0;
         $isPaid = ($order->status == 1 || $order->status == 2 || $hasSuccess);
 
-        if (!$isPaid && $order->created_at && $order->created_at->lte(now()->subMinutes(15))) {
-            $order->delete();
-
-            return response()->json([
-                'order_id' => $order_id,
-                'status' => -1,
-                'paid' => false,
-                'expired' => true,
-                'message' => 'Đơn hàng đã hết hạn thanh toán (15 phút) và đã được tự động xóa.',
-                'redirect_url' => route('user.tours'),
-            ]);
-        }
-
         return response()->json([
             'order_id' => $order->id,
             'status' => $order->status,
@@ -180,6 +167,60 @@ class VietQRController extends Controller
                 ? route('tour.thankyou.final', $order->id)
                 : route('tour.thankyou', $order->id) . '?method=bank',
         ]);
+    }
+
+    /**
+     * Khách hàng bấm xác nhận đã chuyển khoản thủ công (khi chưa tích hợp Webhook ngân hàng tự động)
+     */
+    public function confirmManualTransfer(Request $request, $order_id)
+    {
+        $order = Order::with('tour')->findOrFail($order_id);
+        if ((int) $order->user_id !== (int) Auth::id() && Auth::user()?->role !== 'admin') {
+            abort(403, 'Bạn không có quyền thao tác trên đơn hàng này.');
+        }
+
+        $rate = (int) $request->input('rate', 30) === 100 ? 100 : 30;
+        $amount = $rate === 100 ? round($order->total_price, 0) : round($order->total_price * 0.3, 0);
+
+        // Tạo bản ghi thanh toán chờ duyệt nếu chưa có
+        $existingPending = Payment::where('order_id', $order->id)
+            ->where('payment_method', 'VietQR')
+            ->where('status', 0)
+            ->first();
+
+        if (!$existingPending) {
+            Payment::create([
+                'order_id' => $order->id,
+                'amount' => $amount,
+                'payment_type' => $rate === 100 ? 'full' : 'deposit',
+                'payment_method' => 'VietQR',
+                'status' => 0, // Chờ admin xác nhận
+                'payment_date' => now(),
+            ]);
+        }
+
+        // Gửi thông báo cho Admin
+        $admins = User::where('role', 'admin')->get();
+        foreach ($admins as $admin) {
+            Notification::create([
+                'user_id' => $admin->id,
+                'title' => "Khách báo đã chuyển khoản đơn #{$order->id}",
+                'message' => "Khách hàng {$order->name} vừa xác nhận đã chuyển khoản " . number_format($amount, 0, ',', '.') . "đ ({$rate}%) cho đơn #{$order->id} ({$order->tour?->name}). Vui lòng kiểm tra sao kê và duyệt đơn!",
+                'type' => 'payment',
+                'status' => 'unread',
+            ]);
+        }
+
+        // Gửi thông báo cho User
+        Notification::create([
+            'user_id' => $order->user_id,
+            'title' => "Đã gửi xác nhận chuyển khoản đơn #{$order->id}",
+            'message' => "Hệ thống đã tiếp nhận thông báo chuyển khoản " . number_format($amount, 0, ',', '.') . "đ cho đơn #{$order->id}. Quản trị viên sẽ kiểm tra và xác nhận trong ít phút.",
+            'type' => 'payment',
+            'status' => 'unread',
+        ]);
+
+        return redirect()->route('user.tours.booked')->with('success', 'Đã gửi xác nhận chuyển khoản cho đơn #' . $order->id . '! Admin sẽ kiểm tra và kích hoạt vé của bạn sớm nhất.');
     }
 
     /**

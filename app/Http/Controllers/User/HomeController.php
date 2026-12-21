@@ -310,8 +310,7 @@ class HomeController extends Controller
         if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'like', "%{$keyword}%")
-                    ->orWhere('end_location', 'like', "%{$keyword}%")
-                    ->orWhere('start_location', 'like', "%{$keyword}%");
+                    ->orWhere('end_location', 'like', "%{$keyword}%");
             });
         }
 
@@ -437,15 +436,19 @@ class HomeController extends Controller
 
     public function search(Request $request)
     {
-        $keyword = $request->keyword;
+        $keyword = trim((string) $request->keyword);
 
-        if (! $keyword) {
+        if ($keyword === '') {
             return response()->json([]);
         }
 
-        $tours = Tour::where('name', 'like', "%$keyword%")
-            ->orWhere('end_location', 'like', "%$keyword%")
-            ->limit(10)
+        $tours = Tour::where('status', 1)
+            ->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                    ->orWhere('end_location', 'like', "%{$keyword}%");
+            })
+            ->orderByDesc('id')
+            ->limit(20)
             ->get();
 
         return response()->json($tours);
@@ -493,8 +496,7 @@ class HomeController extends Controller
         if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'like', "%{$keyword}%")
-                    ->orWhere('end_location', 'like', "%{$keyword}%")
-                    ->orWhere('start_location', 'like', "%{$keyword}%");
+                    ->orWhere('end_location', 'like', "%{$keyword}%");
             });
         }
 
@@ -656,8 +658,7 @@ class HomeController extends Controller
         if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'like', "%{$keyword}%")
-                    ->orWhere('end_location', 'like', "%{$keyword}%")
-                    ->orWhere('start_location', 'like', "%{$keyword}%");
+                    ->orWhere('end_location', 'like', "%{$keyword}%");
             });
         }
 

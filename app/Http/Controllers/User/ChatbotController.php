@@ -262,109 +262,162 @@ class ChatbotController extends Controller
                 . "Hóa đơn điện tử và mã vé sẽ được gửi ngay về email của bạn sau khi hoàn tất. Bạn cần mình hướng dẫn thêm gì không ạ?";
         }
 
-        // 4. Lọc theo ngân sách (Ví dụ: "dưới 2 triệu", "3tr", "5 triệu", "giá rẻ")
+        // 4. Phân tích cả ngân sách VÀ địa danh cùng lúc
         $maxPrice = null;
-        if (preg_match("/(\\d+(?:\\.\\d+)?)\\s*(tr|trieu)/i", $normalized, $m)) {
-            $maxPrice = floatval($m[1]) * 1000000;
+        $isAskingCheaper = false;
+        if (preg_match("/(\\d+(?:[.,]\\d+)?)\\s*(tr|trieu)/i", $normalized, $m)) {
+            $maxPrice = floatval(str_replace(',', '.', $m[1])) * 1000000;
         } elseif (preg_match("/(\\d{1,4})\\s*(k|nghin)/i", $normalized, $m)) {
             $maxPrice = intval($m[1]) * 1000;
-        } elseif (str_contains($normalized, "gia re") || str_contains($normalized, "tiet kiem") || str_contains($normalized, "sinh vien")) {
+        } elseif (str_contains($normalized, "re hon") || str_contains($normalized, "gia re") || str_contains($normalized, "tiet kiem") || str_contains($normalized, "sinh vien")) {
+            $isAskingCheaper = true;
             $maxPrice = 3000000;
         }
 
-        if ($maxPrice) {
-            $cheapTours = Tour::where("status", 1)
-                ->where("sale_price", "<=", $maxPrice)
-                ->orderBy("sale_price", "asc")
-                ->take(3)
-                ->get();
-
-            if ($cheapTours->count() > 0) {
-                $out = "Dưới đây là các tour có mức giá cực tốt (dưới " . number_format($maxPrice, 0, ",", ".") . " VNĐ) dành cho bạn:\n\n";
-                foreach ($cheapTours as $t) {
-                    $priceStr = number_format($t->sale_price, 0, ",", ".") . "đ";
-                    $out .= "🌟 **{$t->name}**\n"
-                        . "• ⏱ Thời gian: {$t->time}\n"
-                        . "• 💰 Giá ưu đãi: **{$priceStr}**\n"
-                        . "• 📍 Điểm đến: {$t->end_location}\n\n";
-                }
-                $out .= "Bạn muốn mình giữ chỗ tour nào hay cần xem chi tiết lịch trình từng ngày không ạ? 😊";
-                return $out;
-            }
-        }
-
-        // 5. Tìm kiếm theo địa danh / Điểm đến
+        // 5. Tìm kiếm theo địa danh / Điểm đến (bao gồm cả điểm đến phổ biến & nước ngoài để nhận diện)
         $destinations = [
-            "da lat" => ["da lat", "dalat", "lam dong"],
-            "phu quoc" => ["phu quoc", "phuquoc", "kien giang"],
-            "sa pa" => ["sa pa", "sapa", "lao cai", "fansipan"],
-            "ha giang" => ["ha giang", "hagiang", "dong van", "ma pi leng"],
-            "ha long" => ["ha long", "halong", "quang ninh"],
-            "da nang" => ["da nang", "danang", "ba na"],
-            "nha trang" => ["nha trang", "nhatrang", "khanh hoa"],
-            "hoi an" => ["hoi an", "hoian", "quang nam"],
-            "hue" => ["hue", "thua thien hue"],
-            "ninh binh" => ["ninh binh", "trang an", "tam coc"],
-            "quy nhon" => ["quy nhon", "quynhon", "binh dinh"],
-            "mien tay" => ["mien tay", "can tho", "ben tre", "an giang"],
-            "thai lan" => ["thai lan", "bangkok", "pattaya"],
+            "Đà Lạt" => ["da lat", "dalat", "lam dong"],
+            "Phú Quốc" => ["phu quoc", "phuquoc", "kien giang"],
+            "Sa Pa" => ["sa pa", "sapa", "lao cai", "fansipan"],
+            "Hà Giang" => ["ha giang", "hagiang", "dong van", "ma pi leng"],
+            "Hạ Long" => ["ha long", "halong", "quang ninh"],
+            "Đà Nẵng" => ["da nang", "danang", "ba na"],
+            "Nha Trang" => ["nha trang", "nhatrang", "khanh hoa"],
+            "Hội An" => ["hoi an", "hoian", "quang nam"],
+            "Huế" => ["hue", "thua thien hue"],
+            "Ninh Bình" => ["ninh binh", "trang an", "tam coc"],
+            "Quy Nhơn" => ["quy nhon", "quynhon", "binh dinh"],
+            "Côn Đảo" => ["con dao", "condao"],
+            "Cao Bằng" => ["cao bang", "ban gioc"],
+            "Buôn Ma Thuột" => ["buon ma thuot", "dak lak", "tay nguyen"],
+            "Miền Tây" => ["mien tay", "can tho", "ben tre", "an giang"],
+            "Hà Nội" => ["ha noi", "hanoi"],
+            "Thái Lan" => ["thai lan", "bangkok", "pattaya"],
+            "Nhật Bản" => ["nhat ban", "tokyo", "osaka", "kyoto", "japan"],
+            "Hàn Quốc" => ["han quoc", "seoul", "jeju", "korea"],
+            "Singapore" => ["singapore", "malaysia"],
+            "Trung Quốc" => ["trung quoc", "bac kinh", "thuong hai", "phuong hoang co tran"],
+            "Châu Âu" => ["chau au", "phap", "y", "thuy si", "duc"],
         ];
 
-        $matchedKey = null;
-        foreach ($destinations as $key => $synonyms) {
+        $matchedLabel = null;
+        $matchedSynonyms = [];
+        foreach ($destinations as $label => $synonyms) {
             foreach ($synonyms as $syn) {
                 if (str_contains($normalized, $syn)) {
-                    $matchedKey = $key;
+                    $matchedLabel = $label;
+                    $matchedSynonyms = $synonyms;
                     break 2;
                 }
             }
         }
 
+        $formatTourCard = function ($t) {
+            $effectivePrice = ($t->sale_price > 0) ? $t->sale_price : $t->price;
+            $priceStr = number_format($effectivePrice, 0, ",", ".") . "đ";
+            $url = route('user.tourDetail.index', $t->id);
+            return "✨ **{$t->name}**\n"
+                . "• ⏱ Thời gian: {$t->time}\n"
+                . "• 📍 Lịch trình: {$t->start_location} → **{$t->end_location}**\n"
+                . "• 💰 Giá ưu đãi: **{$priceStr}**\n"
+                . "• 👉 [Xem chi tiết & Đặt tour]({$url})\n\n";
+        };
+
         $toursQuery = Tour::where("status", 1);
 
-        if ($matchedKey) {
-            $tours = $toursQuery->where(function ($q) use ($matchedKey) {
-                $q->where("name", "LIKE", "%{$matchedKey}%")
-                  ->orWhere("end_location", "LIKE", "%{$matchedKey}%")
-                  ->orWhere("description", "LIKE", "%{$matchedKey}%");
-            })->take(3)->get();
-        } else {
-            $words = explode(" ", trim($rawMessage));
-            $foundTours = collect();
-            foreach ($words as $w) {
-                if (mb_strlen($w) >= 3) {
-                    $matches = Tour::where("status", 1)
-                        ->where("name", "LIKE", "%{$w}%")
-                        ->take(2)
-                        ->get();
-                    $foundTours = $foundTours->merge($matches);
+        if ($matchedLabel) {
+            $toursQuery->where(function ($q) use ($matchedLabel, $matchedSynonyms) {
+                $q->where("name", "LIKE", "%{$matchedLabel}%")
+                  ->orWhere("end_location", "LIKE", "%{$matchedLabel}%");
+                foreach ($matchedSynonyms as $syn) {
+                    $q->orWhere("name", "LIKE", "%{$syn}%")
+                      ->orWhere("end_location", "LIKE", "%{$syn}%");
                 }
-            }
-            $tours = $foundTours->unique("id")->take(3);
+            });
         }
 
-        if ($tours->count() > 0) {
-            $out = "Wanderlust có tour rất tuyệt vời phù hợp với mong muốn của bạn đây ạ:\n\n";
-            foreach ($tours as $t) {
-                $priceStr = number_format($t->sale_price, 0, ",", ".") . "đ";
-                $oldPriceStr = number_format($t->price, 0, ",", ".") . "đ";
-                $out .= "✨ **{$t->name}**\n"
-                    . "• ⏱ Thời gian: {$t->time}\n"
-                    . "• 📍 Điểm khởi hành: {$t->start_location} → Đến: **{$t->end_location}**\n"
-                    . "• 💰 Giá trọn gói: **{$priceStr}** (Giá gốc: {$oldPriceStr})\n\n";
+        if ($maxPrice) {
+            $toursQuery->whereRaw("CASE WHEN sale_price > 0 THEN sale_price ELSE price END <= ?", [$maxPrice])
+                ->orderByRaw("CASE WHEN sale_price > 0 THEN sale_price ELSE price END ASC");
+        } elseif ($isAskingCheaper) {
+            $toursQuery->orderByRaw("CASE WHEN sale_price > 0 THEN sale_price ELSE price END ASC");
+        } else {
+            $toursQuery->orderByDesc("id");
+        }
+
+        if ($matchedLabel || $maxPrice || $isAskingCheaper) {
+            $tours = $toursQuery->take(3)->get();
+
+            if ($tours->count() > 0) {
+                if ($matchedLabel && $maxPrice) {
+                    $out = "Dưới đây là các tour **{$matchedLabel}** dưới **" . number_format($maxPrice, 0, ",", ".") . "đ** dành cho bạn:\n\n";
+                } elseif ($matchedLabel) {
+                    $out = "Wanderlust hiện có các tour **{$matchedLabel}** rất hấp dẫn dành cho bạn:\n\n";
+                } else {
+                    $out = "Dưới đây là các tour có mức giá tiết kiệm nhất (dưới **" . number_format($maxPrice, 0, ",", ".") . "đ**) tại Wanderlust:\n\n";
+                }
+
+                foreach ($tours as $t) {
+                    $out .= $formatTourCard($t);
+                }
+                $out .= "Bạn bấm trực tiếp vào **Xem chi tiết & Đặt tour** để xem lịch trình từng ngày và giữ chỗ nhé! 😊";
+                return $out;
             }
-            $out .= "Bạn muốn mình giữ chỗ ngay hay cần gửi thêm lịch trình chi tiết từng ngày cho bạn ạ? 🚀";
+
+            // Không tìm thấy tour khớp yêu cầu (ví dụ hỏi Nhật Bản hoặc Đà Lạt dưới 500k)
+            $out = "Rất tiếc, hiện tại Wanderlust chưa có tour";
+            if ($matchedLabel) {
+                $out .= " đi **{$matchedLabel}**";
+            }
+            if ($maxPrice) {
+                $out .= " với mức giá dưới **" . number_format($maxPrice, 0, ",", ".") . "đ**";
+            }
+            $out .= " ạ.\n\nTuy nhiên, bạn có thể tham khảo các tour đang được yêu thích nhất hiện nay:\n\n";
+
+            $suggestTours = Tour::where("status", 1)
+                ->orderByRaw("CASE WHEN sale_price > 0 THEN sale_price ELSE price END ASC")
+                ->take(3)
+                ->get();
+            foreach ($suggestTours as $t) {
+                $out .= $formatTourCard($t);
+            }
+            $out .= "Bạn muốn em tư vấn thêm điểm đến nào khác không ạ? 😊";
             return $out;
+        }
+
+        // Tìm theo từ khóa tự do (loại bỏ stop-words để tránh khớp bừa chữ 'tour')
+        $stopWords = ['tour', 'du', 'lich', 'co', 'nao', 'khong', 'ko', 'k', 'cho', 'hoi', 'muon', 'di', 'gia', 'bao', 'nhieu', 're', 'hon', 'nhat', 'tot', 'dep', 'khach', 'nguoi', 'ngay', 'dem', 'o', 'dau', 'la', 'gi', 'tu', 'van', 'giup', 'em', 'anh', 'chi', 'ban', 'toi', 'minh'];
+        $words = preg_split('/\s+/u', trim($normalized));
+        $meaningfulWords = array_values(array_filter($words, fn ($w) => mb_strlen($w) >= 3 && !in_array($w, $stopWords, true)));
+
+        if (!empty($meaningfulWords)) {
+            $foundTours = Tour::where("status", 1)
+                ->where(function ($q) use ($meaningfulWords) {
+                    foreach ($meaningfulWords as $w) {
+                        $q->orWhere("name", "LIKE", "%{$w}%")
+                          ->orWhere("end_location", "LIKE", "%{$w}%");
+                    }
+                })
+                ->take(3)
+                ->get();
+
+            if ($foundTours->count() > 0) {
+                $out = "Wanderlust tìm thấy các tour phù hợp với yêu cầu của bạn đây ạ:\n\n";
+                foreach ($foundTours as $t) {
+                    $out .= $formatTourCard($t);
+                }
+                $out .= "Bạn bấm **Xem chi tiết & Đặt tour** để xem lịch trình đầy đủ nhé! 🚀";
+                return $out;
+            }
         }
 
         // 6. Gợi ý mặc định các tour nổi bật nhất
         $featuredTours = Tour::where("status", 1)->orderBy("id", "desc")->take(3)->get();
         $out = "Hiện tại Wanderlust đang có các tour du lịch được yêu thích nhất mùa này:\n\n";
         foreach ($featuredTours as $t) {
-            $priceStr = number_format($t->sale_price, 0, ",", ".") . "đ";
-            $out .= "🔥 **{$t->name}** ({$t->time}) - Giá ưu đãi: **{$priceStr}**\n";
+            $out .= $formatTourCard($t);
         }
-        $out .= "\nBạn thích đi biển, khám phá vùng cao hay du lịch nghỉ dưỡng? Hãy nhắn cho mình điểm đến hoặc mức ngân sách để mình tư vấn chuẩn nhất nhé! 😊";
+        $out .= "Bạn thích đi biển, khám phá vùng cao hay du lịch nghỉ dưỡng? Hãy nhắn cho mình điểm đến hoặc mức ngân sách để mình tư vấn chuẩn nhất nhé! 😊";
 
         return $out;
     }

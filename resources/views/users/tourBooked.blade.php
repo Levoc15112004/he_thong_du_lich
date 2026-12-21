@@ -69,13 +69,25 @@
                                         </a>
 
                                         <!-- TRẠNG THÁI THANH TOÁN -->
-                                        @if ($order->status == 2 || $order->status == 3 || $order->status == 4)
+                                        @if ($order->status == 2)
                                             <span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full">
                                                 ĐÃ THANH TOÁN
                                             </span>
+                                        @elseif ($order->status == 3)
+                                            <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">
+                                                HOÀN THÀNH
+                                            </span>
                                         @elseif ($order->status == 1)
                                             <span class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
-                                                CẦN THANH TOÁN
+                                                ĐÃ CỌC 30%
+                                            </span>
+                                        @elseif ($order->status == 4)
+                                            <span class="bg-slate-200 text-slate-600 text-xs font-bold px-3 py-1 rounded-full">
+                                                ĐÃ HỦY
+                                            </span>
+                                        @elseif ($order->status == 5)
+                                            <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">
+                                                ĐÃ HỦY & HOÀN TIỀN
                                             </span>
                                         @else
                                             <span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full">
@@ -130,12 +142,12 @@
                                                 </span>
                                             </div>
                                         @endif
-                                        @if ($order->status >= 1)
+                                        @if (in_array((int) $order->status, [1, 2, 3], true))
                                             <div class="flex items-center text-sm text-gray-600 mt-1">
                                                 <i data-lucide="wallet" class="w-4 h-4 mr-2 text-green-500"></i>
-                                                Đã cọc:
+                                                Đã thanh toán:
                                                 <span class="font-bold ml-1 text-green-600">
-                                                    {{ number_format($payment['deposit_paid'] > 0 ? $payment['deposit_paid'] : $payment['total_price'] * 0.3) }}₫
+                                                    {{ number_format($payment['total_paid'] > 0 ? $payment['total_paid'] : ($order->status == 1 ? $payment['total_price'] * 0.3 : $payment['total_price'])) }}₫
                                                 </span>
                                             </div>
                                         @endif
@@ -148,13 +160,15 @@
                             <div class="mt-2 pt-4 border-t border-gray-100 flex justify-between items-center">
 
                                 <div class="text-sm font-bold text-gray-800">
-                                    @if ($order->status < 2)
+                                    @if (in_array((int) $order->status, [4, 5], true))
+                                        <span class="text-slate-500">{{ $order->status == 5 ? 'Đã hủy & hoàn tiền' : 'Đơn hàng đã hủy' }}</span>
+                                    @elseif ($order->status < 2)
                                         Còn lại:
                                         <span class="text-red-600">
                                             @php
                                                 $paid_amount = $payment['total_paid'] > 0 ? $payment['total_paid'] : ($order->status == 1 ? $payment['total_price'] * 0.3 : 0);
                                             @endphp
-                                            {{ number_format($payment['total_price'] - $paid_amount) }}₫
+                                            {{ number_format(max(0, $payment['total_price'] - $paid_amount)) }}₫
                                         </span>
                                     @else
                                         <span class="text-green-600">Đã thanh toán đủ</span>
@@ -168,22 +182,32 @@
                                         Xem Lịch Trình & Bản Đồ
                                     </button>
 
-                                    <form action="{{ route('order.cancel', $order->id) }}" method="POST"
-                                        onsubmit="return confirm('Bạn chắc chắn muốn hủy tour? Nếu đã thanh toán, tiền sẽ được hoàn lại.')">
+                                    @if (in_array((int) $order->status, [1, 2, 3], true))
+                                        <a href="{{ route('user.bill.export', $order->id) }}" target="_blank"
+                                            class="flex items-center justify-center px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-bold rounded-xl transition border border-emerald-200 shadow-sm">
+                                            <i data-lucide="file-text" class="w-4 h-4 mr-2"></i>
+                                            Xem Hóa Đơn
+                                        </a>
+                                    @endif
 
-                                        @csrf
+                                    @if (in_array((int) $order->status, [0, 1, 2], true))
+                                        <form action="{{ route('order.cancel', $order->id) }}" method="POST"
+                                            onsubmit="return confirm('Bạn chắc chắn muốn hủy tour? Nếu đã thanh toán, tiền sẽ được hoàn lại.')">
 
-                                        <button type="submit"
-                                            class="flex items-center justify-center px-4 py-2
-                                        bg-red-50 hover:bg-red-100
-                                        text-red-600 text-sm font-bold
-                                        rounded-xl transition
-                                        border border-red-200 shadow-sm">
+                                            @csrf
 
-                                            <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i>
-                                            Hủy Tour
-                                        </button>
-                                    </form>
+                                            <button type="submit"
+                                                class="flex items-center justify-center px-4 py-2
+                                            bg-red-50 hover:bg-red-100
+                                            text-red-600 text-sm font-bold
+                                            rounded-xl transition
+                                            border border-red-200 shadow-sm">
+
+                                                <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i>
+                                                Hủy Tour
+                                            </button>
+                                        </form>
+                                    @endif
 
                                     {{-- CHƯA THANH TOÁN GÌ → CỌC 30% --}}
                                     @if ($order->status == 0)
