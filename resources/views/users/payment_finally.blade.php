@@ -178,22 +178,22 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
 
-                    <!-- PAYPAL BLOCK -->
+                    <!-- VIETQR BANK TRANSFER BLOCK -->
                     <label class="payment-option cursor-pointer block h-full">
-                        <input type="radio" id="payment_paypal" name="payment_method" value="paypal" class="hidden" checked>
+                        <input type="radio" id="payment_bank" name="payment_method" value="bank" class="hidden" checked>
                         <div class="payment-card h-full relative bg-white/80 backdrop-blur-sm border-2 border-slate-200/60 rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-3 overflow-hidden">
                             <!-- Selected Ring -->
                             <div class="card-ring absolute top-4 right-4 w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center shadow-md">
                                 <i class="fa-solid fa-check text-[10px]"></i>
                             </div>
                             
-                            <div class="w-16 h-16 bg-[#003087]/10 rounded-2xl flex items-center justify-center p-2 mb-1 shadow-sm text-[#003087]">
-                                <i class="fa-brands fa-paypal text-3xl"></i>
+                            <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center p-2 mb-1 shadow-sm text-emerald-600">
+                                <i class="fa-solid fa-qrcode text-3xl"></i>
                             </div>
                             
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-slate-800">Cổng PayPal</h3>
-                                <p class="text-[11px] text-slate-500 font-medium mt-0.5">Thẻ Visa/Mastercard</p>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-800">Chuyển Khoản QR</h3>
+                                <p class="text-[11px] text-slate-500 font-medium mt-0.5">Quét VietQR mọi ngân hàng</p>
                             </div>
                         </div>
                     </label>
@@ -222,18 +222,50 @@
                 <!-- DYNAMIC ACTION BUTTON AREA -->
                 <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm relative overflow-hidden">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-bl-full pointer-events-none"></div>
-                    <p class="text-sm font-bold text-slate-800 mb-4 relative z-10">Bấm xác nhận để hoàn tất</p>
+                    <p class="text-sm font-bold text-slate-800 mb-4 relative z-10">Chi tiết thanh toán 70% còn lại</p>
 
-                    <!-- PayPal Button -->
-                    <form action="{{ route('paypal.createFinal', $order->id) }}" method="POST" id="form-paypal" class="relative z-10 w-full">
-                        @csrf
-                        <button type="submit" class="w-full bg-gradient-to-r from-[#0070BA] to-[#003087] text-white py-4 px-6 rounded-2xl font-extrabold text-base hover:brightness-110 hover:-translate-y-1 transition-colors duration-200 shadow-xl shadow-blue-500/20 flex items-center justify-center gap-3">
-                            <i class="fa-brands fa-paypal text-xl"></i> Thanh toán dư nợ qua PayPal (~${{ number_format(round($remain_amount / 24000, 2), 2) }} USD)
+                    <!-- VietQR Bank Transfer Box -->
+                    <div id="wrapper-bank" class="relative z-10 w-full space-y-4">
+                        @php
+                            $bankId = trim((string) (config('services.vietqr.bank_id') ?: (env('VIETQR_BANK_ID') ?: 'MB')));
+                            if (empty($bankId)) { $bankId = 'MB'; }
+
+                            $accountNo = trim((string) (config('services.vietqr.account_no') ?: (env('VIETQR_ACCOUNT_NO') ?: '151515112004')));
+                            if (empty($accountNo)) { $accountNo = '151515112004'; }
+
+                            $accountName = trim((string) (config('services.vietqr.account_name') ?: (env('VIETQR_ACCOUNT_NAME') ?: 'CONG TY DU LICH WANDERLUST')));
+                            if (empty($accountName)) { $accountName = 'CONG TY DU LICH WANDERLUST'; }
+
+                            $vietqrUrl = 'https://img.vietqr.io/image/' . rawurlencode($bankId) . '-' . rawurlencode($accountNo) . '-compact2.png?amount=' . (int)$remain_amount . '&addInfo=' . rawurlencode('WANDERLUST DH' . $order->id) . '&accountName=' . rawurlencode($accountName);
+                        @endphp
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center gap-5">
+                            <div class="w-44 sm:w-48 bg-white p-2 rounded-xl shadow-xs border border-slate-200 shrink-0 flex items-center justify-center overflow-hidden">
+                                <img src="{{ $vietqrUrl }}"
+                                     onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='https://api.vietqr.io/image/{{ $bankId }}-{{ $accountNo }}-compact2.png?amount={{ (int)$remain_amount }}&addInfo={{ rawurlencode('WANDERLUST DH' . $order->id) }}&accountName={{ rawurlencode($accountName) }}';}"
+                                     class="w-full h-auto object-contain" alt="VietQR {{ $bankId }}">
+                            </div>
+                            <div class="space-y-1.5 text-xs text-slate-700 w-full">
+                                <p><span class="text-slate-400">Ngân hàng:</span> <strong class="text-slate-900">{{ $bankId }} Bank</strong></p>
+                                <p><span class="text-slate-400">Số tài khoản:</span> <strong class="text-slate-900 font-mono text-sm tracking-wider">{{ $accountNo }}</strong></p>
+                                <p><span class="text-slate-400">Chủ tài khoản:</span> <strong class="text-slate-900">{{ $accountName }}</strong></p>
+                                <p><span class="text-slate-400">Số tiền còn lại (70%):</span> <strong class="text-emerald-600 font-bold text-sm">{{ number_format($remain_amount) }}đ</strong></p>
+                                <p><span class="text-slate-400">Nội dung CK:</span> <strong class="text-[#863c20] font-mono font-bold">WANDERLUST DH{{ $order->id }}</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-center gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3">
+                            <i class="fa-solid fa-spinner fa-spin text-emerald-600"></i>
+                            <span>Hệ thống đang tự động kiểm tra giao dịch chuyển khoản mỗi 3 giây...</span>
+                        </div>
+
+                        <button type="button" id="btn-check-vietqr-final"
+                           class="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-colors shadow-xs flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>Kiểm tra trạng thái chuyển khoản</span>
                         </button>
-                        <p class="text-center text-[11px] text-slate-500 mt-3 flex items-center justify-center gap-1.5 font-medium">
-                            <i class="fa-solid fa-shield-halved text-blue-500"></i> Hỗ trợ số dư PayPal và thẻ tín dụng Visa/Mastercard quốc tế.
-                        </p>
-                    </form>
+
+                        <div id="vietqr-final-status-msg" class="hidden rounded-xl border px-4 py-3 text-xs font-semibold"></div>
+                    </div>
 
                     <!-- Direct/Cash Button -->
                     <div id="wrapper-cash" class="hidden relative z-10 w-full">
@@ -260,26 +292,66 @@
         }, 800);
     });
 
-    const paypalRadio = document.getElementById('payment_paypal');
+    const bankRadio = document.getElementById('payment_bank');
     const cashRadio = document.getElementById('payment_cash');
 
-    const paypalForm = document.getElementById('form-paypal');
+    const bankWrapper = document.getElementById('wrapper-bank');
     const cashWrapper = document.getElementById('wrapper-cash');
+    const checkBtn = document.getElementById('btn-check-vietqr-final');
+    const statusMsg = document.getElementById('vietqr-final-status-msg');
 
     function togglePaymentButtons() {
-        if (paypalRadio && paypalRadio.checked) {
-            if (paypalForm) paypalForm.classList.remove('hidden');
+        if (bankRadio && bankRadio.checked) {
+            if (bankWrapper) bankWrapper.classList.remove('hidden');
             if (cashWrapper) cashWrapper.classList.add('hidden');
         } else {
-            if (paypalForm) paypalForm.classList.add('hidden');
+            if (bankWrapper) bankWrapper.classList.add('hidden');
             if (cashWrapper) cashWrapper.classList.remove('hidden');
         }
     }
 
-    if (paypalRadio) paypalRadio.addEventListener('change', togglePaymentButtons);
+    if (bankRadio) bankRadio.addEventListener('change', togglePaymentButtons);
     if (cashRadio) cashRadio.addEventListener('change', togglePaymentButtons);
-
-    // Initial check
     togglePaymentButtons();
+
+    let isRedirecting = false;
+    function checkFinalPaymentStatus(isManual = false) {
+        if (isRedirecting) return;
+        if (isManual && checkBtn) {
+            checkBtn.disabled = true;
+            checkBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang kiểm tra giao dịch...</span>';
+        }
+
+        fetch('/api/order/check-status/{{ $order->id }}', { cache: 'no-store' })
+            .then(res => res.json())
+            .then(data => {
+                if (Number(data.status) === 2) {
+                    isRedirecting = true;
+                    clearInterval(pollingInterval);
+                    if (statusMsg) {
+                        statusMsg.className = 'rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 px-4 py-3 text-xs font-semibold';
+                        statusMsg.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> Thanh toán 70% còn lại thành công! Đang xuất vé điện tử...';
+                        statusMsg.classList.remove('hidden');
+                    }
+                    setTimeout(() => {
+                        window.location.href = '{{ route("tour.thankyou.final", $order->id) }}';
+                    }, 1000);
+                } else if (isManual && statusMsg) {
+                    statusMsg.className = 'rounded-xl border border-amber-200 bg-amber-50 text-amber-800 px-4 py-3 text-xs font-semibold';
+                    statusMsg.innerHTML = '<i class="fa-solid fa-clock mr-1.5"></i> Hệ thống chưa ghi nhận giao dịch chuyển khoản 70% còn lại cho đơn <strong>#{{ $order->id }}</strong>. Vui lòng chuyển đúng số tiền và nội dung <strong class="font-mono">WANDERLUST DH{{ $order->id }}</strong>.';
+                    statusMsg.classList.remove('hidden');
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (isManual && checkBtn && !isRedirecting) {
+                    checkBtn.disabled = false;
+                    checkBtn.innerHTML = '<i class="fa-solid fa-rotate"></i> <span>Kiểm tra trạng thái chuyển khoản</span>';
+                }
+            });
+    }
+
+    if (checkBtn) checkBtn.addEventListener('click', () => checkFinalPaymentStatus(true));
+    const pollingInterval = setInterval(() => checkFinalPaymentStatus(false), 3000);
 </script>
 @endsection
