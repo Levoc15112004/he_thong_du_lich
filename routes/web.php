@@ -104,6 +104,7 @@ Route::middleware('checkAdmin')->prefix('admin')->group(function () {
     Route::get('orders/{id}', [OrderController::class, 'show'])->name('admin.orders.show');
     Route::get('/order/edit/{id}', [OrderController::class, 'edit'])->name('admin.orders.edit');
     Route::put('orders/{id}', [OrderController::class, 'update'])->name('admin.orders.update');
+    Route::post('orders/{id}/approve-payment', [OrderController::class, 'approvePayment'])->name('admin.orders.approvePayment');
     Route::delete('orders/{id}', [OrderController::class, 'destroy'])->name('admin.orders.destroy');
 
     Route::get('vouchers', [VoucherController::class, 'index'])->name('admin.vouchers.index');

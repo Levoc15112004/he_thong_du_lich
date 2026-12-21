@@ -89,6 +89,10 @@
                                             <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">
                                                 ĐÃ HỦY & HOÀN TIỀN
                                             </span>
+                                        @elseif ($order->payments()->where('status', 0)->exists())
+                                            <span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full">
+                                                CHỜ ADMIN DUYỆT
+                                            </span>
                                         @else
                                             <span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full">
                                                 CHƯA THANH TOÁN

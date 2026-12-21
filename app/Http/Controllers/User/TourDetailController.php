@@ -191,8 +191,11 @@ class TourDetailController extends Controller
             ],
         ];
 
+        $tourWeather = \App\Http\Controllers\User\WeatherController::getFallbackWeatherData($tour->end_location ?: 'Đà Lạt');
+
         return view('users.tourDetail', compact(
             'tour',
+            'tourWeather',
             'categories',
             'tourRelate',
             'attributesGrouped',

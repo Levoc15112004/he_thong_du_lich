@@ -38,7 +38,38 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+                @if($order->status == 0)
+                    <form action="{{ route('admin.orders.approvePayment', $order->id) }}" method="POST"
+                          onsubmit="return confirm('Xác nhận đã nhận tiền cọc 30% cho đơn #{{ $order->id }}?')">
+                        @csrf
+                        <input type="hidden" name="status" value="1">
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors shadow-sm">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>Duyệt cọc 30%</span>
+                        </button>
+                    </form>
+                @endif
+                @if(in_array((int) $order->status, [0, 1], true))
+                    <form action="{{ route('admin.orders.approvePayment', $order->id) }}" method="POST"
+                          onsubmit="return confirm('Xác nhận đã nhận đủ 100% tiền cho đơn #{{ $order->id }}?')">
+                        @csrf
+                        <input type="hidden" name="status" value="2">
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors shadow-sm">
+                            <i class="fa-solid fa-badge-check"></i>
+                            <span>Duyệt thanh toán 100%</span>
+                        </button>
+                    </form>
+                @endif
+                @if(in_array((int) $order->status, [1, 2, 3], true))
+                    <a href="{{ route('user.bill.export', $order->id) }}" target="_blank"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors shadow-sm">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Xem Hóa Đơn PDF</span>
+                    </a>
+                @endif
                 <a href="{{ route('admin.orders.edit', $order->id) }}"
                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors shadow-sm">
                     <i class="fa-solid fa-pen-to-square"></i>

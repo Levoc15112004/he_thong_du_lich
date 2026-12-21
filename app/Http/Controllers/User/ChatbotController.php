@@ -49,7 +49,7 @@ class ChatbotController extends Controller
 
         // 3. Fallback: Bộ máy tư vấn thông minh tích hợp sẵn (100% Free, tra cứu trực tiếp Tour DB, không cần API Key)
         if (!$reply) {
-            $reply = $this->smartFallbackReply($message);
+            $reply = $this->smartFallbackReply($message, $session->id);
         }
 
         $this->saveBotMessage($session->id, $reply);
@@ -79,7 +79,7 @@ class ChatbotController extends Controller
         $session = $this->getOrCreateSession();
         $this->saveUserMessage($session->id, $message);
 
-        $reply = $this->smartFallbackReply($message);
+        $reply = $this->smartFallbackReply($message, $session->id);
         $this->saveBotMessage($session->id, $reply);
 
         return response()->stream(function () use ($reply) {
@@ -230,7 +230,7 @@ class ChatbotController extends Controller
     /**
      * Bộ máy tư vấn thông minh Local (Hoàn toàn Miễn phí, 100% Offline, không phụ thuộc API key ngoài)
      */
-    private function smartFallbackReply($rawMessage)
+    private function smartFallbackReply($rawMessage, $sessionId = null)
     {
         $normalized = $this->removeAccents($rawMessage);
 
@@ -308,6 +308,30 @@ class ChatbotController extends Controller
                     $matchedLabel = $label;
                     $matchedSynonyms = $synonyms;
                     break 2;
+                }
+            }
+        }
+
+        // Nếu câu hiện tại là câu hỏi nối tiếp ("rẻ hơn", "nữa không", "khác không"...) và chưa nêu địa danh,
+        // tự động đọc lại lịch sử hội thoại gần nhất để nhớ địa danh khách vừa hỏi (VD: Đà Lạt)
+        if (!$matchedLabel && $sessionId && ($isAskingCheaper || $maxPrice || preg_match("/\b(re hon|dat hon|khac|nua|them|nao nua|tuong tu)\b/i", $normalized))) {
+            $recentMsgs = ChatMessage::where("session_id", $sessionId)
+                ->where("sender_type", "user")
+                ->latest("id")
+                ->skip(1)
+                ->take(5)
+                ->pluck("message");
+
+            foreach ($recentMsgs as $prevMsg) {
+                $prevNorm = $this->removeAccents($prevMsg);
+                foreach ($destinations as $label => $synonyms) {
+                    foreach ($synonyms as $syn) {
+                        if (str_contains($prevNorm, $syn)) {
+                            $matchedLabel = $label;
+                            $matchedSynonyms = $synonyms;
+                            break 3;
+                        }
+                    }
                 }
             }
         }

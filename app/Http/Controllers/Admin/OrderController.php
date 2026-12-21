@@ -118,6 +118,61 @@ class OrderController extends Controller
             ->route('admin.orders.index', $order->id)
             ->with('success', 'Cập nhật trạng thái đơn hàng thành công!');
     }
+
+    public function approvePayment(Request $request, $id)
+    {
+        $order = Order::with(['tour', 'payments'])->findOrFail($id);
+        $targetStatus = (int) $request->input('status', 1) === 2 ? 2 : 1;
+        $amount = $targetStatus === 2
+            ? round($order->total_price, 0)
+            : round($order->total_price * 0.3, 0);
+
+        $order->update(['status' => $targetStatus]);
+
+        // Duyệt payment đang chờ hoặc tạo mới nếu chưa có
+        $pendingPayment = \App\Models\Payment::where('order_id', $order->id)
+            ->where('status', 0)
+            ->latest()
+            ->first();
+
+        if ($pendingPayment) {
+            $pendingPayment->update([
+                'status' => 1,
+                'amount' => $amount,
+                'payment_type' => $targetStatus === 2 ? 'full' : 'deposit',
+                'payment_date' => now(),
+            ]);
+        } else {
+            \App\Models\Payment::create([
+                'order_id' => $order->id,
+                'amount' => $amount,
+                'payment_type' => $targetStatus === 2 ? 'full' : 'deposit',
+                'payment_method' => 'VietQR',
+                'status' => 1,
+                'payment_date' => now(),
+            ]);
+        }
+
+        if ($order->user_id) {
+            \App\Models\Notification::create([
+                'user_id' => $order->user_id,
+                'title' => $targetStatus === 2
+                    ? "Admin đã xác nhận thanh toán đủ đơn #{$order->id}"
+                    : "Admin đã xác nhận cọc 30% đơn #{$order->id}",
+                'message' => $targetStatus === 2
+                    ? "Đơn tour #{$order->id} ({$order->tour?->name}) đã được xác nhận thanh toán 100% (" . number_format($amount, 0, ',', '.') . "đ). Bạn đã có thể tải Hóa đơn PDF trong mục Tour của tôi!"
+                    : "Đơn tour #{$order->id} ({$order->tour?->name}) đã được xác nhận cọc 30% (" . number_format($amount, 0, ',', '.') . "đ). Vé giữ chỗ đã được kích hoạt!",
+                'type' => 'payment',
+                'status' => 'unread',
+            ]);
+        }
+
+        return redirect()
+            ->route('admin.orders.show', $order->id)
+            ->with('success', $targetStatus === 2
+                ? 'Đã xác nhận thanh toán đủ 100% cho đơn #' . $order->id . ' và gửi thông báo cho khách hàng!'
+                : 'Đã xác nhận cọc 30% cho đơn #' . $order->id . ' và gửi thông báo cho khách hàng!');
+    }
     /**
      * Remove the specified resource from storage.
      *

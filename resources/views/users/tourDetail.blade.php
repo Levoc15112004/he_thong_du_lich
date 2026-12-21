@@ -243,6 +243,46 @@
                         </div>
                     </div>
 
+                    <!-- ===== DỰ BÁO THỜI TIẾT ĐIỂM ĐẾN ===== -->
+                    @if(isset($tourWeather['current']))
+                        <div class="mb-8 rounded-3xl bg-gradient-to-br from-sky-50 via-white to-orange-50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800 border border-sky-100 dark:border-slate-700 p-5 sm:p-6 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-sky-100/80 dark:border-slate-700">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center text-2xl shrink-0">
+                                        <i class="fa-solid fa-cloud-sun"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Dự báo thời tiết điểm đến</p>
+                                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+                                            {{ $tourWeather['current']['city'] ?? $tour->end_location }} — {{ $tourWeather['current']['temp'] ?? 26 }}°C
+                                            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">({{ $tourWeather['current']['desc'] ?? 'Trời quang đãng' }})</span>
+                                        </h3>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold {{ $tourWeather['current']['scoreBg'] ?? 'bg-emerald-100' }} {{ $tourWeather['current']['scoreColor'] ?? 'text-emerald-700' }} self-start sm:self-center">
+                                    <i class="fa-solid fa-sparkles mr-1.5"></i> {{ $tourWeather['current']['scoreText'] ?? 'Thời tiết lý tưởng' }}
+                                </span>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+                                <i class="fa-solid fa-circle-info text-sky-500 mr-1.5"></i>
+                                {{ $tourWeather['current']['advice'] ?? 'Thời tiết thuận lợi cho hành trình tham quan và trải nghiệm.' }}
+                            </p>
+
+                            @if(!empty($tourWeather['forecast']))
+                                <div class="grid grid-cols-5 gap-2 mt-4">
+                                    @foreach($tourWeather['forecast'] as $fc)
+                                        <div class="rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 p-2.5 text-center">
+                                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">{{ $fc['date'] }}</p>
+                                            <img src="https://openweathermap.org/img/wn/{{ $fc['icon'] }}@2x.png" alt="weather" class="w-9 h-9 mx-auto">
+                                            <p class="text-xs font-extrabold text-slate-800 dark:text-white">{{ $fc['temp'] }}°C</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
                     <!-- ===== LỊCH TRÌNH + ĐÁNH GIÁ ===== -->
                     <div class="bg-white rounded-2xl travel-card shadow-sm border border-slate-100 p-8">
 

@@ -14,6 +14,26 @@ class ChatmessageController extends Controller
 
     public function index(Request $request)
     {
+        // Tự động đóng các phiên chat không hoạt động quá 30 phút
+        $timeoutAt = Carbon::now()->subMinutes(30);
+        $activeSessions = ChatSession::where('status', 1)->get();
+        foreach ($activeSessions as $active) {
+            $lastMsgTime = ChatMessage::where('session_id', $active->id)
+                ->latest('created_at')
+                ->value('created_at');
+
+            $lastActivity = $lastMsgTime
+                ? Carbon::parse($lastMsgTime)
+                : ($active->started_at ? Carbon::parse($active->started_at) : $active->created_at);
+
+            if ($lastActivity && $lastActivity->lte($timeoutAt)) {
+                $active->update([
+                    'status'   => 0,
+                    'ended_at' => $lastActivity->copy()->addMinutes(30),
+                ]);
+            }
+        }
+
         $search = $request->input('search');
 
         $sessions = ChatSession::with('user')
