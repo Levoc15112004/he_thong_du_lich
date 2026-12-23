@@ -59,9 +59,9 @@ class TourController extends Controller
                 '--force' => true,
             ]);
 
-            // Tạo dữ liệu vote/đánh giá mẫu (4-5 sao) cho từng tour
-            $userIds = \App\Models\User::pluck('id')->all();
-            $defaultUserId = $userIds[0] ?? 1;
+            // Tạo dữ liệu đơn hoàn thành + vote/đánh giá mẫu (4-5 sao) cho từng tour
+            $users = \App\Models\User::all(['id', 'name', 'email', 'phone']);
+            $defaultUser = $users->first();
             $sampleComments = [
                 'Lịch trình hợp lý, hướng dẫn viên nhiệt tình và am hiểu địa phương. Rất đáng trải nghiệm!',
                 'Cảnh đẹp xuất sắc, khách sạn sạch sẽ, đồ ăn ngon. Sẽ tiếp tục đặt tour của Wanderlust.',
@@ -70,22 +70,45 @@ class TourController extends Controller
                 'Trải nghiệm rất hài lòng, nhiều điểm check-in đẹp và thời gian nghỉ ngơi hợp lý.',
             ];
 
-            $tours = Tour::all(['id']);
-            foreach ($tours as $tour) {
-                $existingCount = \Illuminate\Support\Facades\DB::table('reviews')->where('tour_id', $tour->id)->count();
-                if ($existingCount === 0) {
-                    $numReviews = rand(2, 4);
-                    for ($i = 0; $i < $numReviews; $i++) {
-                        $uid = !empty($userIds) ? $userIds[array_rand($userIds)] : $defaultUserId;
-                        \Illuminate\Support\Facades\DB::table('reviews')->insert([
-                            'user_id' => $uid,
-                            'tour_id' => $tour->id,
-                            'rating' => rand(4, 5),
-                            'comment' => $sampleComments[array_rand($sampleComments)],
-                            'status' => 1,
-                            'created_at' => now()->subDays(rand(1, 30)),
-                            'updated_at' => now(),
-                        ]);
+            if ($defaultUser) {
+                $tours = Tour::all(['id', 'price', 'sale_price', 'start_date']);
+                foreach ($tours as $tour) {
+                    $hasReview = \Illuminate\Support\Facades\DB::table('reviews')
+                        ->join('orders', 'reviews.order_id', '=', 'orders.id')
+                        ->where('orders.tour_id', $tour->id)
+                        ->exists();
+
+                    if (!$hasReview) {
+                        $numReviews = rand(2, 3);
+                        for ($i = 0; $i < $numReviews; $i++) {
+                            $u = $users->random();
+                            $unitPrice = ($tour->sale_price && $tour->sale_price > 0) ? $tour->sale_price : ($tour->price ?: 2500000);
+                            $daysAgo = rand(2, 25);
+
+                            $orderId = \Illuminate\Support\Facades\DB::table('orders')->insertGetId([
+                                'user_id' => $u->id,
+                                'tour_id' => $tour->id,
+                                'name' => $u->name ?? 'Khách hàng Wanderlust',
+                                'email' => $u->email ?? 'guest@wanderlust.vn',
+                                'phone' => $u->phone ?: '0909123456',
+                                'address' => 'Hà Nội',
+                                'quantity' => rand(1, 3),
+                                'total_price' => $unitPrice,
+                                'status' => 3, // Hoàn thành
+                                'time' => $tour->start_date ?: now()->subDays($daysAgo)->toDateString(),
+                                'created_at' => now()->subDays($daysAgo),
+                                'updated_at' => now()->subDays($daysAgo),
+                            ]);
+
+                            \Illuminate\Support\Facades\DB::table('reviews')->insert([
+                                'user_id' => $u->id,
+                                'order_id' => $orderId,
+                                'rating' => rand(4, 5),
+                                'comment' => $sampleComments[array_rand($sampleComments)],
+                                'created_at' => now()->subDays(max(1, $daysAgo - 1)),
+                                'updated_at' => now(),
+                            ]);
+                        }
                     }
                 }
             }
