@@ -221,22 +221,36 @@ class TourDetailController extends Controller
             },
         ])->findOrFail($tour_id);
 
-        $schedules = $tour->schedules;
+        $schedules = $tour->schedules->values();
         $destLocation = $tour->end_location ?? 'Đà Nẵng';
         $destCoords = $this->getCityCoordinates($destLocation);
         $landmarks = $this->getCityLandmarks($destLocation, $destCoords);
 
-        // Bổ sung tọa độ địa danh thực tế chuẩn xác cho từng ngày
-        if ($schedules->isEmpty()) {
-            $expectedDays = 3;
-            if (preg_match('/(\d+)\s*(ngày|n)/i', ($tour->time ?? '').' '.($tour->name ?? ''), $matches)) {
-                $expectedDays = max((int) $matches[1], 2);
-            }
+        $expectedDays = 3;
+        if (preg_match('/(\d+)\s*(ngày|n)/i', ($tour->time ?? '').' '.($tour->name ?? ''), $matches)) {
+            $expectedDays = max((int) $matches[1], 2);
+        }
 
-            $mockSchedules = collect();
-            for ($d = 1; $d <= $expectedDays; $d++) {
+        // Chuẩn hóa tọa độ cho các ngày đã có trong DB (nếu thiếu hoặc bị lệch > 0.8 độ ~ 85km)
+        foreach ($schedules as $index => $sch) {
+            $lm = $landmarks[$index % count($landmarks)];
+            $isMissing = empty($sch->latitude) || empty($sch->longitude);
+            $isTooFar = !$isMissing && (abs((float) $sch->latitude - $destCoords[0]) > 0.8 || abs((float) $sch->longitude - $destCoords[1]) > 0.8);
+            if ($isMissing || $isTooFar) {
+                $sch->latitude = $lm['lat'];
+                $sch->longitude = $lm['lng'];
+                if (empty($sch->location_name)) {
+                    $sch->location_name = $lm['name'];
+                }
+            }
+        }
+
+        // Luôn bổ sung đủ số ngày lịch trình (VD: tour 5N4Đ mà DB mới có 2 ngày -> bổ sung ngày 3, 4, 5)
+        if ($schedules->count() < $expectedDays) {
+            $existingCount = $schedules->count();
+            for ($d = $existingCount + 1; $d <= $expectedDays; $d++) {
                 $lm = $landmarks[($d - 1) % count($landmarks)];
-                $mockSchedules->push((object)[
+                $schedules->push((object)[
                     'id' => 9990 + $d,
                     'tour_id' => $tour->id,
                     'day_number' => $d,
@@ -246,21 +260,6 @@ class TourDetailController extends Controller
                     'latitude' => $lm['lat'],
                     'longitude' => $lm['lng'],
                 ]);
-            }
-            $schedules = $mockSchedules;
-        } else {
-            // Chuẩn hóa tọa độ nếu thiếu hoặc bị lệch xa điểm đến (> 1.5 độ ~ 150km)
-            foreach ($schedules as $index => $sch) {
-                $lm = $landmarks[$index % count($landmarks)];
-                $isMissing = empty($sch->latitude) || empty($sch->longitude);
-                $isTooFar = !$isMissing && (abs((float) $sch->latitude - $destCoords[0]) > 1.5 || abs((float) $sch->longitude - $destCoords[1]) > 1.5);
-                if ($isMissing || $isTooFar) {
-                    $sch->latitude = $lm['lat'];
-                    $sch->longitude = $lm['lng'];
-                    if (empty($sch->location_name)) {
-                        $sch->location_name = $lm['name'];
-                    }
-                }
             }
         }
 

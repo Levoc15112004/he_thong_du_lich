@@ -131,6 +131,73 @@ class CleanAndSeedDemoDataSeeder extends Seeder
         $phuQuocTour = $showcaseTours[0];
         $daLatTour   = $showcaseTours[1];
         $haLongTour  = $showcaseTours[2];
+        $saPaTour    = $showcaseTours[3];
+
+        // --- TẠO RIÊNG 6 ĐÁNH GIÁ 5 SAO CHÂN THỰC CHO TOUR SA PA ---
+        $sapaReviews = [
+            'Chuyến đi Sa Pa 3N2Đ quá tuyệt vời! Cáp treo lên đỉnh Fansipan săn mây đẹp như mơ, hướng dẫn viên cực kỳ nhiệt tình và chụp ảnh có tâm.',
+            'Gia đình mình rất thích bản Cát Cát và thung lũng Mường Hoa. Thời tiết Sa Pa se lạnh dễ chịu, ăn lẩu cá hồi nóng hổi chuẩn vị Tây Bắc.',
+            'Lịch trình hợp lý, xe giường nằm cao cấp đi êm, khách sạn ngay trung tâm thị trấn Sa Pa rất tiện dạo chợ đêm. Chắc chắn sẽ quay lại!',
+            'Mình đi nhóm 4 người, đặt tour qua Wanderlust rất nhanh gọn, có hóa đơn PDF rõ ràng. Đỉnh Fansipan hùng vĩ ngoài sức tưởng tượng!',
+            'Dịch vụ 10 điểm! Không bị ép mua sắm, đồ ăn ngon, phòng ốc sạch đẹp view núi cực chill. Rất đáng tiền cho kỳ nghỉ cuối tuần.',
+            'Lần đầu đi Sa Pa mà ưng ý đến vậy. Bạn HDV am hiểu văn hóa bản địa, giới thiệu nhiều góc check-in đẹp mê ly. Cho 5 sao!',
+        ];
+
+        foreach ($sapaReviews as $idx => $sapaComment) {
+            $customer = $users[$idx % $users->count()];
+            $createdAt = Carbon::now()->subDays(rand(2, 35));
+            $qty = rand(1, 3);
+            $totalPrice = $saPaTour->sale_price * $qty;
+
+            $sapaOrder = Order::create([
+                'user_id' => $customer->id,
+                'tour_id' => $saPaTour->id,
+                'name' => $customer->name,
+                'email' => $customer->email,
+                'phone' => $customer->phone ?? '0912345678',
+                'address' => $customer->address ?? 'Hà Nội',
+                'note' => '[Phương tiện: Limousine VIP] Chuyến đi Sa Pa.',
+                'quantity' => $qty,
+                'total_price' => $totalPrice,
+                'time' => $createdAt->copy()->addDays(3)->toDateString(),
+                'status' => 3,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            $sapaPayment = Payment::create([
+                'order_id' => $sapaOrder->id,
+                'amount' => $totalPrice,
+                'payment_type' => 'full',
+                'payment_method' => 'VietQR',
+                'status' => 1,
+                'payment_date' => $createdAt,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            Transaction::create([
+                'payment_id' => $sapaPayment->id,
+                'transaction_type' => 'credit',
+                'amount' => $totalPrice,
+                'transaction_code' => 'VQR' . $createdAt->format('Ymd') . 'SP0' . ($idx + 1),
+                'response_data' => json_encode(['seeded' => true]),
+                'status' => 'success',
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            Review::create([
+                'user_id' => $customer->id,
+                'tour_id' => $saPaTour->id,
+                'order_id' => $sapaOrder->id,
+                'rating' => 5,
+                'comment' => $sapaComment,
+                'status' => 1,
+                'created_at' => $createdAt->copy()->addDays(2),
+                'updated_at' => $createdAt->copy()->addDays(2),
+            ]);
+        }
 
         // --- ĐƠN 1: CHƯA THANH TOÁN (status = 0) ---
         Order::create([
@@ -234,7 +301,14 @@ class CleanAndSeedDemoDataSeeder extends Seeder
             'updated_at' => Carbon::now()->subDays(1),
         ]);
 
-        // 5. Tạo thêm 12 đơn hoàn thành & đánh giá đẹp cho 4 tour nổi bật + các tour khác để Dashboard đẹp mắt
+        // 5. Tạo thêm 20 đơn hoàn thành & đánh giá đẹp phủ rộng cho 4 tour nổi bật + 12 tour khác trong DB
+        $extraTours = Tour::where('status', 1)
+            ->whereNotIn('id', $showcaseTours->pluck('id'))
+            ->orderByDesc('id')
+            ->take(12)
+            ->get();
+        $allSeedTours = $showcaseTours->concat($extraTours)->values();
+
         $reviewComments = [
             'Chuyến đi quá tuyệt vời! Hướng dẫn viên nhiệt tình, lịch trình hợp lý không bị vội vàng, khách sạn sạch đẹp đúng như mô tả.',
             'Gia đình mình rất hài lòng với dịch vụ của Wanderlust. Đồ ăn ngon, xe đưa đón đúng giờ, sẽ tiếp tục đặt tour cho kỳ nghỉ tới.',
@@ -244,12 +318,14 @@ class CleanAndSeedDemoDataSeeder extends Seeder
             'Lần đầu đặt tour online mà ưng ý đến vậy. Nhân viên tư vấn hỗ trợ 24/7 rất chu đáo.',
             'Lịch trình cân đối giữa tham quan và nghỉ dưỡng, không bị ép mua sắm. Rất đáng tiền!',
             'Mọi thứ đều chỉn chu từ khâu đón sân bay đến khách sạn 5 sao. Sẽ giới thiệu cho bạn bè.',
+            'Điểm đến tuyệt đẹp, thời tiết thuận lợi như dự báo trên web, đồ ăn địa phương rất ngon miệng.',
+            'Cực kỳ ưng ý! Vé điện tử và hóa đơn PDF xuất nhanh, minh bạch, không phát sinh chi phí ẩn.',
         ];
 
         $transports = ['Máy bay khứ hồi', 'Limousine VIP', 'Xe du lịch cao cấp', 'Tàu hỏa chất lượng cao'];
 
-        for ($i = 0; $i < 12; $i++) {
-            $tour = $showcaseTours[$i % $showcaseTours->count()];
+        for ($i = 0; $i < 20; $i++) {
+            $tour = $allSeedTours[$i % $allSeedTours->count()];
             $customer = $users[$i % $users->count()];
             $qty = rand(1, 3);
             $unitPrice = ($tour->sale_price > 0) ? $tour->sale_price : $tour->price;
