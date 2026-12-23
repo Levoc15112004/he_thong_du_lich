@@ -194,6 +194,24 @@
                                         </a>
                                     @endif
 
+                                    @if (in_array((int) $order->status, [2, 3], true))
+                                        @php
+                                            $hasReviewed = \App\Models\Review::where('order_id', $order->id)->exists();
+                                        @endphp
+                                        @if (!$hasReviewed)
+                                            <a href="{{ route('review.create', $order->id) }}"
+                                                class="flex items-center justify-center px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-bold rounded-xl transition border border-amber-200 shadow-sm">
+                                                <i data-lucide="star" class="w-4 h-4 mr-2"></i>
+                                                Đánh giá Tour
+                                            </a>
+                                        @else
+                                            <span class="flex items-center justify-center px-4 py-2 bg-slate-100 text-slate-500 text-sm font-semibold rounded-xl border border-slate-200">
+                                                <i data-lucide="check-circle" class="w-4 h-4 mr-1.5 text-emerald-500"></i>
+                                                Đã đánh giá
+                                            </span>
+                                        @endif
+                                    @endif
+
                                     @if (in_array((int) $order->status, [0, 1, 2], true))
                                         <form action="{{ route('order.cancel', $order->id) }}" method="POST"
                                             onsubmit="return confirm('Bạn chắc chắn muốn hủy tour? Nếu đã thanh toán, tiền sẽ được hoàn lại.')">
