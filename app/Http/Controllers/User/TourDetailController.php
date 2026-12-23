@@ -222,9 +222,11 @@ class TourDetailController extends Controller
         ])->findOrFail($tour_id);
 
         $schedules = $tour->schedules;
-        $destCoords = $this->getCityCoordinates($tour->end_location ?? 'Đà Nẵng');
+        $destLocation = $tour->end_location ?? 'Đà Nẵng';
+        $destCoords = $this->getCityCoordinates($destLocation);
+        $landmarks = $this->getCityLandmarks($destLocation, $destCoords);
 
-        // Bổ sung tọa độ và lịch trình dự phòng nếu chưa có
+        // Bổ sung tọa độ địa danh thực tế chuẩn xác cho từng ngày
         if ($schedules->isEmpty()) {
             $expectedDays = 3;
             if (preg_match('/(\d+)\s*(ngày|n)/i', ($tour->time ?? '').' '.($tour->name ?? ''), $matches)) {
@@ -233,26 +235,31 @@ class TourDetailController extends Controller
 
             $mockSchedules = collect();
             for ($d = 1; $d <= $expectedDays; $d++) {
-                $latOffset = ($d - 1) * 0.015;
-                $lngOffset = ($d - 1) * 0.012;
+                $lm = $landmarks[($d - 1) % count($landmarks)];
                 $mockSchedules->push((object)[
                     'id' => 9990 + $d,
                     'tour_id' => $tour->id,
                     'day_number' => $d,
-                    'title' => "Ngày {$d}: Khám phá điểm đến {$tour->end_location}",
-                    'description' => "Trải nghiệm tham quan các danh lam thắng cảnh tiêu biểu tại {$tour->end_location}, thưởng thức ẩm thực bản địa và check-in các góc chụp đẹp nhất.",
-                    'location_name' => $tour->end_location,
-                    'latitude' => round($destCoords[0] + $latOffset, 6),
-                    'longitude' => round($destCoords[1] + $lngOffset, 6),
+                    'title' => "Ngày {$d}: Tham quan {$lm['name']}",
+                    'description' => "Trải nghiệm tham quan {$lm['name']} tại {$destLocation}, thưởng thức ẩm thực bản địa và check-in các góc chụp đẹp nhất.",
+                    'location_name' => $lm['name'],
+                    'latitude' => $lm['lat'],
+                    'longitude' => $lm['lng'],
                 ]);
             }
             $schedules = $mockSchedules;
         } else {
-            // Đảm bảo các ngày đều có latitude/longitude
+            // Chuẩn hóa tọa độ nếu thiếu hoặc bị lệch xa điểm đến (> 1.5 độ ~ 150km)
             foreach ($schedules as $index => $sch) {
-                if (empty($sch->latitude) || empty($sch->longitude)) {
-                    $sch->latitude = round($destCoords[0] + ($index * 0.012), 6);
-                    $sch->longitude = round($destCoords[1] + ($index * 0.010), 6);
+                $lm = $landmarks[$index % count($landmarks)];
+                $isMissing = empty($sch->latitude) || empty($sch->longitude);
+                $isTooFar = !$isMissing && (abs((float) $sch->latitude - $destCoords[0]) > 1.5 || abs((float) $sch->longitude - $destCoords[1]) > 1.5);
+                if ($isMissing || $isTooFar) {
+                    $sch->latitude = $lm['lat'];
+                    $sch->longitude = $lm['lng'];
+                    if (empty($sch->location_name)) {
+                        $sch->location_name = $lm['name'];
+                    }
                 }
             }
         }
@@ -260,8 +267,83 @@ class TourDetailController extends Controller
         return response()->json([
             'tour' => $tour,
             'schedules' => $schedules,
-            'center' => $destCoords,
+            'center' => [$landmarks[0]['lat'], $landmarks[0]['lng']],
         ]);
+    }
+
+    private function getCityLandmarks($cityName, $fallbackCoords)
+    {
+        $catalog = [
+            'Phú Quốc' => [
+                ['name' => 'Dinh Cậu & Chợ Đêm Phú Quốc', 'lat' => 10.2173, 'lng' => 103.9571],
+                ['name' => 'Cáp Treo Hòn Thơm & Cano 4 Đảo', 'lat' => 10.0061, 'lng' => 104.0062],
+                ['name' => 'Grand World & Bãi Dài Phú Quốc', 'lat' => 10.3267, 'lng' => 103.8559],
+                ['name' => 'Bãi Sao Phú Quốc', 'lat' => 10.0569, 'lng' => 104.0345],
+            ],
+            'Đà Lạt' => [
+                ['name' => 'Quảng Trường Lâm Viên & Hồ Xuân Hương', 'lat' => 11.9404, 'lng' => 108.4453],
+                ['name' => 'Đồi Chè Cầu Đất Săn Mây', 'lat' => 11.8407, 'lng' => 108.5326],
+                ['name' => 'Thiền Viện Trúc Lâm & Hồ Tuyền Lâm', 'lat' => 11.9036, 'lng' => 108.4357],
+                ['name' => 'Thung Lũng Tình Yêu', 'lat' => 11.9772, 'lng' => 108.4487],
+            ],
+            'Hạ Long' => [
+                ['name' => 'Cảng Tàu Du Lịch Quốc Tế Tuần Châu', 'lat' => 20.9165, 'lng' => 106.9895],
+                ['name' => 'Hang Sửng Sốt - Vịnh Hạ Long', 'lat' => 20.8442, 'lng' => 107.0942],
+                ['name' => 'Đảo Ti Tốp & Hang Luồn', 'lat' => 20.8588, 'lng' => 107.0811],
+            ],
+            'Sa Pa' => [
+                ['name' => 'Nhà Thờ Đá & Quảng Trường Sa Pa', 'lat' => 22.3357, 'lng' => 103.8419],
+                ['name' => 'Đỉnh Fansipan - Nóc Nhà Đông Dương', 'lat' => 22.3033, 'lng' => 103.7751],
+                ['name' => 'Bản Cát Cát & Thung Lũng Mường Hoa', 'lat' => 22.3266, 'lng' => 103.8330],
+            ],
+            'Sapa' => [
+                ['name' => 'Nhà Thờ Đá & Quảng Trường Sa Pa', 'lat' => 22.3357, 'lng' => 103.8419],
+                ['name' => 'Đỉnh Fansipan - Nóc Nhà Đông Dương', 'lat' => 22.3033, 'lng' => 103.7751],
+                ['name' => 'Bản Cát Cát & Thung Lũng Mường Hoa', 'lat' => 22.3266, 'lng' => 103.8330],
+            ],
+            'Đà Nẵng' => [
+                ['name' => 'Cầu Rồng & Bãi Biển Mỹ Khê', 'lat' => 16.0611, 'lng' => 108.2275],
+                ['name' => 'Sun World Bà Nà Hills & Cầu Vàng', 'lat' => 15.9977, 'lng' => 107.9881],
+                ['name' => 'Bán Đảo Sơn Trà & Chùa Linh Ứng', 'lat' => 16.1003, 'lng' => 108.2775],
+            ],
+            'Hội An' => [
+                ['name' => 'Chùa Cầu & Phố Cổ Hội An', 'lat' => 15.8770, 'lng' => 108.3261],
+                ['name' => 'Rừng Dừa Bảy Mẫu Cẩm Thanh', 'lat' => 15.8749, 'lng' => 108.3746],
+                ['name' => 'Bãi Biển An Bàng', 'lat' => 15.9136, 'lng' => 108.3401],
+            ],
+            'Nha Trang' => [
+                ['name' => 'Tháp Bà Ponagar & Bãi Biển Trần Phú', 'lat' => 12.2654, 'lng' => 109.1955],
+                ['name' => 'VinWonders Hòn Tre', 'lat' => 12.2233, 'lng' => 109.2422],
+                ['name' => 'Đảo Hòn Mun & Lặn Ngắm San Hô', 'lat' => 12.1678, 'lng' => 109.3039],
+            ],
+            'Huế' => [
+                ['name' => 'Đại Nội Kinh Thành Huế', 'lat' => 16.4698, 'lng' => 107.5784],
+                ['name' => 'Chùa Thiên Mụ & Sông Hương', 'lat' => 16.4533, 'lng' => 107.5450],
+                ['name' => 'Lăng Khải Định', 'lat' => 16.3990, 'lng' => 107.5902],
+            ],
+            'Hà Giang' => [
+                ['name' => 'Cổng Trời Quản Bạ & Núi Đôi', 'lat' => 23.0467, 'lng' => 104.9922],
+                ['name' => 'Phố Cổ Đồng Văn & Cột Cờ Lũng Cú', 'lat' => 23.2797, 'lng' => 105.3622],
+                ['name' => 'Đèo Mã Pí Lèng & Sông Nho Quế', 'lat' => 23.2456, 'lng' => 105.4050],
+            ],
+            'Ninh Bình' => [
+                ['name' => 'Quần Thể Danh Thắng Tràng An', 'lat' => 20.2506, 'lng' => 105.9378],
+                ['name' => 'Hang Múa & Tam Cốc Bích Động', 'lat' => 20.2202, 'lng' => 105.9372],
+                ['name' => 'Chùa Bái Đính', 'lat' => 20.2738, 'lng' => 105.8644],
+            ],
+        ];
+
+        foreach ($catalog as $key => $list) {
+            if (mb_stripos($cityName, $key) !== false || mb_stripos($key, $cityName) !== false) {
+                return $list;
+            }
+        }
+
+        return [
+            ['name' => "Trung tâm {$cityName}", 'lat' => $fallbackCoords[0], 'lng' => $fallbackCoords[1]],
+            ['name' => "Khu du lịch {$cityName}", 'lat' => round($fallbackCoords[0] + 0.008, 6), 'lng' => round($fallbackCoords[1] + 0.006, 6)],
+            ['name' => "Điểm check-in {$cityName}", 'lat' => round($fallbackCoords[0] - 0.006, 6), 'lng' => round($fallbackCoords[1] + 0.008, 6)],
+        ];
     }
 
     private function getCityCoordinates($cityName)
