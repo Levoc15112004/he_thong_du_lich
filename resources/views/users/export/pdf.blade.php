@@ -93,11 +93,53 @@
             color: green;
             font-weight: bold;
         }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .btn-print {
+            background: #863c20;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-print:hover {
+            background: #a34c2a;
+        }
+
+        .btn-back {
+            background: #e2e8f0;
+            color: #334155;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
+    <div class="action-bar no-print">
+        <a href="javascript:window.close()" class="btn-back">Đóng</a>
+        <button type="button" onclick="window.print()" class="btn-print">⬇ Tải xuống / In Hóa Đơn PDF</button>
+    </div>
 
     {{-- HEADER --}}
     <div class="header">
