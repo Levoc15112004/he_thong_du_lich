@@ -43,14 +43,54 @@ class TourController extends Controller
 
         return view('admins.Tours.index', compact('tours', 'tourSchedules'));
     }
-    public function seedSample()
+    public function seedSample(Request $request)
     {
         try {
+            if ($request->boolean('clean')) {
+                \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0');
+                \Illuminate\Support\Facades\DB::table('reviews')->truncate();
+                \Illuminate\Support\Facades\DB::table('tour_schedules')->truncate();
+                \Illuminate\Support\Facades\DB::table('tours')->truncate();
+                \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1');
+            }
+
             \Illuminate\Support\Facades\Artisan::call('db:seed', [
                 '--class' => 'Tour200Seeder',
                 '--force' => true,
             ]);
-            return redirect()->route('admin.tours.index')->with('success', 'Đã nạp thành công 190+ tour mẫu và lịch trình!');
+
+            // Tạo dữ liệu vote/đánh giá mẫu (4-5 sao) cho từng tour
+            $userIds = \App\Models\User::pluck('id')->all();
+            $defaultUserId = $userIds[0] ?? 1;
+            $sampleComments = [
+                'Lịch trình hợp lý, hướng dẫn viên nhiệt tình và am hiểu địa phương. Rất đáng trải nghiệm!',
+                'Cảnh đẹp xuất sắc, khách sạn sạch sẽ, đồ ăn ngon. Sẽ tiếp tục đặt tour của Wanderlust.',
+                'Dịch vụ chuyên nghiệp từ lúc đặt chỗ đến khi kết thúc hành trình. Giá cả minh bạch.',
+                'Chuyến đi tuyệt vời cho cả gia đình, xe đưa đón đúng giờ và hỗ trợ rất chu đáo.',
+                'Trải nghiệm rất hài lòng, nhiều điểm check-in đẹp và thời gian nghỉ ngơi hợp lý.',
+            ];
+
+            $tours = Tour::all(['id']);
+            foreach ($tours as $tour) {
+                $existingCount = \Illuminate\Support\Facades\DB::table('reviews')->where('tour_id', $tour->id)->count();
+                if ($existingCount === 0) {
+                    $numReviews = rand(2, 4);
+                    for ($i = 0; $i < $numReviews; $i++) {
+                        $uid = !empty($userIds) ? $userIds[array_rand($userIds)] : $defaultUserId;
+                        \Illuminate\Support\Facades\DB::table('reviews')->insert([
+                            'user_id' => $uid,
+                            'tour_id' => $tour->id,
+                            'rating' => rand(4, 5),
+                            'comment' => $sampleComments[array_rand($sampleComments)],
+                            'status' => 1,
+                            'created_at' => now()->subDays(rand(1, 30)),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            }
+
+            return redirect()->route('admin.tours.index')->with('success', 'Đã xóa & tạo lại dữ liệu tour mẫu kèm đánh giá (vote) cho từng tour thành công!');
         } catch (\Throwable $e) {
             return redirect()->route('admin.tours.index')->with('error', 'Lỗi nạp tour: ' . $e->getMessage());
         }

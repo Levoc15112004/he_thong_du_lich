@@ -118,8 +118,8 @@
 
                             <td class="px-6 py-4 text-center">
                                 <div class="flex flex-col items-center gap-1">
-                                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 dark:border-slate-800 tooltip" title="Thời gian bắt đầu"><i class="fa-solid fa-hourglass-start text-emerald-500 mr-1"></i>{{ optional($session->started_at)->format('H:i d/m/y') }}</span>
-                                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 dark:border-slate-800 tooltip" title="Thời gian kết thúc"><i class="fa-solid fa-flag-checkered text-rose-400 mr-1"></i>{{ $session->ended_at ? $session->ended_at->format('H:i d/m/y') : 'Đang tiếp diễn' }}</span>
+                                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 dark:border-slate-800 tooltip" title="Thời gian bắt đầu"><i class="fa-solid fa-hourglass-start text-emerald-500 mr-1"></i>{{ $session->started_at ? \Carbon\Carbon::parse($session->started_at)->format('H:i d/m/y') : '---' }}</span>
+                                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 dark:border-slate-800 tooltip" title="Thời gian kết thúc"><i class="fa-solid fa-flag-checkered text-rose-400 mr-1"></i>{{ $session->ended_at ? \Carbon\Carbon::parse($session->ended_at)->format('H:i d/m/y') : 'Đang tiếp diễn' }}</span>
                                 </div>
                             </td>
 

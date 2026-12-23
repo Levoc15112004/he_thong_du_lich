@@ -38,11 +38,12 @@
                     @if(request('keyword')) <input type="hidden" name="keyword" value="{{ request('keyword') }}"> @endif
                 </form>
 
-                <form action="{{ route('admin.tours.seed') }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn nạp 190+ tour mẫu và lộ trình chi tiết?');" class="w-full sm:w-auto">
+                <form action="{{ route('admin.tours.seed') }}" method="POST" onsubmit="return confirm('Xóa toàn bộ tour & đánh giá cũ rồi tạo lại dữ liệu mẫu mới (có kèm vote sao từng tour)?');" class="w-full sm:w-auto">
                     @csrf
-                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold border border-amber-200 rounded-xl transition-colors shadow-sm">
-                        <i class="fa-solid fa-cloud-arrow-down"></i>
-                        <span>Nạp 190+ Tour Mẫu</span>
+                    <input type="hidden" name="clean" value="1">
+                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-colors shadow-md">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Xóa & Tạo Lại Dữ Liệu Mẫu (+ Vote)</span>
                     </button>
                 </form>
 

@@ -23,7 +23,10 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::match(['get', 'post'], '/chat', [ChatbotController::class, 'chat']);
 Route::get('/chat/history', [ChatbotController::class, 'history']);
 
-// VietQR Webhook & Order Realtime Status Polling
-Route::post('/vietqr/transaction-sync', [VietQRController::class, 'handleTransactionSync']);
-Route::get('/order/check-status/{order_id}', [VietQRController::class, 'checkOrderStatus']);
+// VietQR & SePay Webhook + Order Realtime Status Polling (bỏ throttle:api để tránh lỗi 429 Too Many Requests)
+Route::withoutMiddleware([\Illuminate\Routing\Middleware\ThrottleRequests::class, 'throttle:api'])->group(function () {
+    Route::post('/vietqr/transaction-sync', [VietQRController::class, 'handleTransactionSync']);
+    Route::post('/sepay/webhook', [VietQRController::class, 'handleTransactionSync']);
+    Route::get('/order/check-status/{order_id}', [VietQRController::class, 'checkOrderStatus']);
+});
 

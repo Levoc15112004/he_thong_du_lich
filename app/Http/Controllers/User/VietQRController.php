@@ -43,13 +43,15 @@ class VietQRController extends Controller
                 $item = $data;
             }
 
-            $amount = (float)($item['amount'] ?? 0);
+            // Hỗ trợ cả định dạng VietQR và SePay Webhook
+            $amount = (float)($item['transferAmount'] ?? $item['amount'] ?? 0);
             $content = $item['content'] ?? ($item['description'] ?? '');
             $orderId = $item['orderId'] ?? null;
-            $transactionId = $item['transactionid'] ?? ($item['referenceCode'] ?? $item['id'] ?? ('TX' . time()));
-            $transType = strtoupper($item['transType'] ?? ($item['type'] ?? 'C'));
+            $transactionId = (string)($item['referenceCode'] ?? $item['transactionid'] ?? $item['id'] ?? ('TX' . time()));
+            $rawType = strtolower((string)($item['transferType'] ?? $item['transType'] ?? ($item['type'] ?? 'C')));
+            $isCredit = in_array($rawType, ['c', 'in', 'credit'], true);
 
-            if (!$orderId && preg_match('/(?:(?:WANDERLUST|WANDERLUST)\s*)?DH(\d+)/i', $content, $matches)) {
+            if (!$orderId && preg_match('/(?:WANDERLUST\s*)?DH\s*(\d+)/i', $content, $matches)) {
                 $orderId = $matches[1];
             }
 
@@ -72,7 +74,7 @@ class VietQRController extends Controller
                 ], 404);
             }
 
-            if ($transType === 'C') {
+            if ($isCredit && $amount > 0) {
                 $previousPaid = $order->payments()->where('status', 1)->sum('amount');
                 $isFullPayment = ($previousPaid + $amount) >= ($order->total_price - 1000);
                 $newStatus = $isFullPayment ? 2 : 1;
@@ -125,6 +127,7 @@ class VietQRController extends Controller
                 }
 
                 return response()->json([
+                    'success' => true,
                     'error' => false,
                     'errorReason' => null,
                     'toastMessage' => 'Transaction processed successfully',
@@ -269,6 +272,16 @@ class VietQRController extends Controller
      */
     private function verifyAuth(Request $request): bool
     {
+        // Nếu là webhook từ SePay (có transferAmount / transferType)
+        if ($request->has('transferAmount') || $request->has('transferType')) {
+            $sepayKey = env('SEPAY_API_KEY');
+            if (!$sepayKey) {
+                return true;
+            }
+            $authHeader = $request->header('Authorization', '');
+            return str_contains($authHeader, (string)$sepayKey);
+        }
+
         $expectedUser = config('services.vietqr.username') ?: env('VIETQR_USERNAME');
         $expectedPass = config('services.vietqr.password') ?: env('VIETQR_PASSWORD');
 
