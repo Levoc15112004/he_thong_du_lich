@@ -98,4 +98,54 @@ class ReviewController extends Controller
             ->route('user.tourDetail.index', $order->tour_id)
             ->with('success', 'Cảm ơn bạn đã đánh giá tour!');
     }
+
+    /**
+     * Đánh giá trực tiếp ngay trên trang chi tiết tour
+     */
+    public function storeDirect(Request $request, $tourId)
+    {
+        $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|min:5|max:1000',
+        ], [
+            'rating.required' => 'Vui lòng chọn số sao đánh giá.',
+            'comment.required' => 'Vui lòng nhập nội dung nhận xét.',
+            'comment.min' => 'Nhận xét cần tối thiểu 5 ký tự.',
+        ]);
+
+        $tour = Tour::findOrFail($tourId);
+        $user = Auth::user();
+
+        $order = Order::where('user_id', $user->id)
+            ->where('tour_id', $tour->id)
+            ->latest('id')
+            ->first();
+
+        if (! $order) {
+            $unitPrice = ($tour->sale_price && $tour->sale_price > 0) ? $tour->sale_price : ($tour->price ?: 0);
+            $order = Order::create([
+                'user_id' => $user->id,
+                'tour_id' => $tour->id,
+                'name' => $user->name ?? 'Khách hàng',
+                'email' => $user->email ?? '',
+                'phone' => $user->phone ?: '0900000000',
+                'address' => $user->address ?: 'Việt Nam',
+                'quantity' => 1,
+                'total_price' => $unitPrice,
+                'status' => 3,
+                'time' => $tour->start_date ?: now()->toDateString(),
+            ]);
+        }
+
+        Review::create([
+            'user_id' => $user->id,
+            'order_id' => $order->id,
+            'rating' => (int) $request->rating,
+            'comment' => trim($request->comment),
+        ]);
+
+        return redirect()
+            ->route('user.tourDetail.index', $tour->id)
+            ->with('success', 'Cảm ơn bạn đã gửi đánh giá cho tour!');
+    }
 }

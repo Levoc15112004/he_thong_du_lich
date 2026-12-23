@@ -242,6 +242,7 @@ Route::middleware('checkUser')->group(function () {
 
     Route::get('user/tour/review/{orderId}', [UserReviewController::class, 'create'])->name('review.create');
     Route::post('user/review/store', [UserReviewController::class, 'store'])->name('review.store');
+    Route::post('tour-detail/{tourId}/review', [UserReviewController::class, 'storeDirect'])->name('review.direct.store');
 
     Route::get('/user/profile/{id}', [HomeController::class, 'profile'])->name('user.profile');
     Route::post('/user/update-profile', [HomeController::class, 'updateProfile'])->name('user.updateProfile');

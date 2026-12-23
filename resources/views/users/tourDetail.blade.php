@@ -442,6 +442,68 @@
                                     </button>
                                 </div>
                             @endif
+
+                            {{-- FORM ĐÁNH GIÁ TRỰC TIẾP --}}
+                            <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+                                <h4 class="text-base font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-pen-to-square text-[#863c20]"></i> Viết đánh giá của bạn
+                                </h4>
+                                @auth('web')
+                                    <form action="{{ route('review.direct.store', $tour->id) }}" method="POST" class="space-y-4 bg-[#faf8f5] dark:bg-slate-800/60 p-5 rounded-2xl border border-[#e8dfd1] dark:border-slate-700">
+                                        @csrf
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Chọn số sao</label>
+                                            <div class="flex items-center gap-2" id="directStarPicker">
+                                                @for($s = 1; $s <= 5; $s++)
+                                                    <label class="cursor-pointer">
+                                                        <input type="radio" name="rating" value="{{ $s }}" class="hidden" {{ $s == 5 ? 'checked' : '' }}>
+                                                        <i class="fa-solid fa-star text-2xl transition-colors text-amber-400 hover:scale-110" data-star="{{ $s }}"></i>
+                                                    </label>
+                                                @endfor
+                                                <span id="directStarLabel" class="ml-2 text-xs font-bold text-amber-600">5/5 Tuyệt vời</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="directReviewComment" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Nhận xét của bạn</label>
+                                            <textarea id="directReviewComment" name="comment" rows="3" required minlength="5"
+                                                placeholder="Chia sẻ trải nghiệm của bạn về lịch trình, dịch vụ, hướng dẫn viên..."
+                                                class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-[#863c20]"></textarea>
+                                        </div>
+                                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#863c20] hover:bg-[#a34c2a] text-white font-bold text-sm transition-colors shadow-sm inline-flex items-center gap-2">
+                                            <i class="fa-solid fa-paper-plane"></i>
+                                            <span>Gửi đánh giá</span>
+                                        </button>
+                                    </form>
+                                    <script>
+                                        (function() {
+                                            const picker = document.getElementById('directStarPicker');
+                                            if (!picker) return;
+                                            const stars = picker.querySelectorAll('i[data-star]');
+                                            const label = document.getElementById('directStarLabel');
+                                            const labels = { 1: '1/5 Rất tệ', 2: '2/5 Chưa hài lòng', 3: '3/5 Bình thường', 4: '4/5 Hài lòng', 5: '5/5 Tuyệt vời' };
+                                            function paint(val) {
+                                                stars.forEach(st => {
+                                                    const n = Number(st.dataset.star);
+                                                    st.classList.toggle('text-amber-400', n <= val);
+                                                    st.classList.toggle('text-slate-300', n > val);
+                                                });
+                                                if (label) label.textContent = labels[val] || '';
+                                            }
+                                            picker.querySelectorAll('input[name="rating"]').forEach(inp => {
+                                                inp.addEventListener('change', () => paint(Number(inp.value)));
+                                            });
+                                            paint(5);
+                                        })();
+                                    </script>
+                                @else
+                                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-4">
+                                        <p class="text-sm text-slate-600 dark:text-slate-300">Vui lòng đăng nhập để viết đánh giá cho chuyến đi này.</p>
+                                        <a href="{{ route('account') }}" class="px-4 py-2 rounded-xl bg-[#863c20] hover:bg-[#a34c2a] text-white text-xs font-bold whitespace-nowrap transition-colors">
+                                            Đăng nhập ngay
+                                        </a>
+                                    </div>
+                                @endauth
+                            </div>
                         </div>
 
                     </div>
