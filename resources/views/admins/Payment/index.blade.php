@@ -56,11 +56,15 @@
                                 <td class="px-6 py-5 whitespace-nowrap text-center">
                                     @if ($payment->payment_type === 'deposit')
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-sm font-bold  border border-blue-100">
-                                            Đặt cọc
+                                            Đặt cọc 30%
+                                        </span>
+                                    @elseif($payment->payment_type === 'full')
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-bold  border border-emerald-100">
+                                            Thanh toán 100%
                                         </span>
                                     @elseif($payment->payment_type === 'final')
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-orange-50 text-orange-700 text-sm font-bold  border border-orange-100">
-                                            Hoàn tất
+                                            Thanh toán 70%
                                         </span>
                                     @else
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-slate-50 text-slate-600 text-sm font-bold  border border-slate-200 dark:border-slate-800">
@@ -136,11 +140,15 @@
                         <div class="flex gap-2">
                             @if ($payment->payment_type === 'deposit')
                                 <div class="flex-1 px-4 py-3 bg-blue-50 text-blue-700 rounded-2xl text-sm font-bold  border border-blue-100 text-center">
-                                    Đặt cọc
+                                    Đặt cọc 30%
+                                </div>
+                            @elseif($payment->payment_type === 'full')
+                                <div class="flex-1 px-4 py-3 bg-emerald-50 text-emerald-700 rounded-2xl text-sm font-bold  border border-emerald-100 text-center">
+                                    Thanh toán 100%
                                 </div>
                             @elseif($payment->payment_type === 'final')
                                 <div class="flex-1 px-4 py-3 bg-orange-50 text-orange-700 rounded-2xl text-sm font-bold  border border-orange-100 text-center">
-                                    Hoàn tất
+                                    Thanh toán 70%
                                 </div>
                             @endif
 

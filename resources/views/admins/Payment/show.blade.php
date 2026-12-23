@@ -61,7 +61,7 @@
                         </div>
                         <div class="text-right">
                             <span class="text-sm font-bold text-slate-400   block mb-1">Loại</span>
-                            <span class="text-sm font-bold text-orange-600   ">{{ $payment->payment_type == 'deposit' ? 'Đặt cọc' : 'Hoàn tất' }}</span>
+                            <span class="text-sm font-bold text-orange-600   ">{{ $payment->payment_type === 'deposit' ? 'Đặt cọc 30%' : ($payment->payment_type === 'full' ? 'Thanh toán 100%' : 'Thanh toán 70% còn lại') }}</span>
                         </div>
                     </div>
                 </div>

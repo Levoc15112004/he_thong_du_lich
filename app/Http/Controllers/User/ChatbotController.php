@@ -244,8 +244,8 @@ class ChatbotController extends Controller
                 . "Bạn đang lên kế hoạch du lịch ở đâu hoặc có ngân sách khoảng bao nhiêu để mình tư vấn ngay nhé! ✨";
         }
 
-        // 2. Hotline, Email, Liên hệ, Văn phòng
-        if (preg_match("/\\b(lien he|hotline|sdt|so dien thoai|tong dai|email|dia chi|van phong|tu van)\\b/i", $normalized)) {
+        // 2. Hotline, Email, Liên hệ, Văn phòng (chỉ trả lời khi khách thực sự hỏi thông tin liên hệ, không cướp câu hỏi tư vấn tour)
+        if (preg_match("/\\b(lien he|hotline|sdt|so dien thoai|tong dai|email|dia chi|van phong)\\b/i", $normalized)) {
             return "Đội ngũ CSKH **Wanderlust** luôn sẵn sàng hỗ trợ bạn:\n\n"
                 . "📞 **Hotline tư vấn 24/7:** 1900 888 999 (Nhánh 1)\n"
                 . "📧 **Email tư vấn & báo giá:** hello@wanderlust.vn\n"

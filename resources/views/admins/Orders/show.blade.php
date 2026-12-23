@@ -189,6 +189,16 @@
                     $remainAmt = $total - $depositAmt;
                 @endphp
 
+                @php
+                    $actualPaid = $order->payments ? $order->payments->where('status', 1)->sum('amount') : 0;
+                    if ($actualPaid <= 0 && $order->status == 2) {
+                        $actualPaid = $total;
+                    } elseif ($actualPaid <= 0 && $order->status == 1) {
+                        $actualPaid = $depositAmt;
+                    }
+                    $actualRemain = max(0, $total - $actualPaid);
+                @endphp
+
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-center">
                     <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <span class="text-xs text-slate-400 block mb-1">Tổng giá trị đơn</span>
@@ -201,14 +211,14 @@
                     </div>
 
                     <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                        <span class="text-xs text-slate-400 block mb-1">Khoản còn lại (70%)</span>
-                        <span class="text-lg font-bold text-slate-600 dark:text-slate-300">{{ number_format($remainAmt) }}đ</span>
+                        <span class="text-xs text-slate-400 block mb-1">Khoản còn lại</span>
+                        <span class="text-lg font-bold {{ $actualRemain > 0 ? 'text-slate-600 dark:text-slate-300' : 'text-emerald-600' }}">{{ number_format($actualRemain) }}đ</span>
                     </div>
 
                     <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <span class="text-xs text-slate-400 block mb-1">Thực thu qua cổng TT</span>
-                        <span class="text-lg font-bold {{ $order->status >= 1 ? 'text-emerald-600' : 'text-slate-400' }}">
-                            {{ $order->status >= 1 ? number_format($depositAmt) . 'đ' : '0đ (Chờ thu)' }}
+                        <span class="text-lg font-bold {{ $actualPaid > 0 ? 'text-emerald-600' : 'text-slate-400' }}">
+                            {{ $actualPaid > 0 ? number_format($actualPaid) . 'đ' : '0đ (Chờ thu)' }}
                         </span>
                     </div>
                 </div>
@@ -238,7 +248,15 @@
                                     <tr>
                                         <td class="px-4 py-3 font-mono font-bold text-slate-700 dark:text-slate-300">#PM-{{ $pm->id }}</td>
                                         <td class="px-4 py-3 font-semibold">{{ $pm->payment_method }}</td>
-                                        <td class="px-4 py-3">{{ $pm->payment_type === 'deposit' ? 'Đặt cọc 30%' : 'Thanh toán đợt cuối' }}</td>
+                                        <td class="px-4 py-3">
+                                            @if($pm->payment_type === 'deposit')
+                                                Đặt cọc 30%
+                                            @elseif($pm->payment_type === 'full')
+                                                Thanh toán 100%
+                                            @else
+                                                Thanh toán 70% còn lại
+                                            @endif
+                                        </td>
                                         <td class="px-4 py-3 text-right font-bold text-emerald-600">{{ number_format($pm->amount) }}đ</td>
                                         <td class="px-4 py-3 text-center">
                                             @if($pm->status == 1)
