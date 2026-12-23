@@ -228,6 +228,23 @@
                         </div>
                     </div>
 
+                    @if(isset($attrTransport) && $attrTransport->count() > 0)
+                    <div class="mb-8">
+                        <label class="block text-slate-700 dark:text-slate-200 font-semibold mb-3">Phương tiện di chuyển</label>
+                        <div class="flex flex-wrap gap-3">
+                            @foreach ($attrTransport as $item)
+                                <label class="relative inline-flex items-center outline-none cursor-pointer group">
+                                    <input type="checkbox" name="attr[]" value="{{ $item->id }}" class="peer sr-only" {{ in_array($item->id, old('attr', [])) ? 'checked' : '' }}>
+                                    <div class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 text-slate-600 font-medium text-sm transition-colors duration-200 peer-checked:bg-orange-500 peer-checked:text-white peer-checked:border-orange-500 hover:bg-slate-100 peer-checked:hover:bg-orange-600 shadow-sm">
+                                        {{ $item->value }}
+                                    </div>
+                                    <i class="fa-solid fa-check absolute top-0 right-0 -mt-2 -mr-2 bg-orange-500 text-white p-1 rounded-full text-[8px] opacity-0 peer-checked:opacity-100 transition-opacity z-10 shadow-sm border-2 border-white"></i>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label class="block text-slate-700 dark:text-slate-200 font-semibold mb-2">Mô tả Tour</label>
