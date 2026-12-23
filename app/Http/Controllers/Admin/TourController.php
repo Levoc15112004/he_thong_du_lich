@@ -59,7 +59,7 @@ class TourController extends Controller
                 '--force' => true,
             ]);
 
-            // Tạo dữ liệu đơn hoàn thành + vote/đánh giá mẫu (4-5 sao) cho từng tour
+            // Tạo dữ liệu đơn hoàn thành + 20-30 đánh giá mẫu (4-5 sao) cho từng tour
             $users = \App\Models\User::all(['id', 'name', 'email', 'phone']);
             $defaultUser = $users->first();
             $sampleComments = [
@@ -68,47 +68,60 @@ class TourController extends Controller
                 'Dịch vụ chuyên nghiệp từ lúc đặt chỗ đến khi kết thúc hành trình. Giá cả minh bạch.',
                 'Chuyến đi tuyệt vời cho cả gia đình, xe đưa đón đúng giờ và hỗ trợ rất chu đáo.',
                 'Trải nghiệm rất hài lòng, nhiều điểm check-in đẹp và thời gian nghỉ ngơi hợp lý.',
+                'Hướng dẫn viên siêu dễ thương, chụp ảnh có tâm, đồ ăn đặc sản địa phương rất ngon.',
+                'Tour tổ chức bài bản, không bị ép mua sắm, mọi thứ đúng như lịch trình cam kết.',
+                'Khách sạn view đẹp, bữa sáng buffet đa dạng. Gia đình mình có kỳ nghỉ thật trọn vẹn!',
+                'Đặt tour online nhanh gọn, xác nhận thanh toán tự động rất tiện lợi và an tâm.',
+                'Cung đường đẹp mê ly, bác tài lái xe an toàn, cả đoàn ai cũng vui vẻ và hài lòng.',
+                'Mức giá quá hợp lý so với chất lượng dịch vụ nhận được. Chắc chắn sẽ giới thiệu bạn bè.',
+                'Lần đầu đi tour cùng Wanderlust nhưng ấn tượng cực tốt, chăm sóc khách hàng 10 điểm.',
+                'Thời gian tham quan thoải mái, không bị chạy show gấp gáp. Rất thích phong cách này.',
+                'Điểm đến tuyệt đẹp, đồ ăn tươi ngon, mọi khâu hậu cần đều được chuẩn bị chu đáo.',
+                'Nhóm bạn mình đi 6 người ai cũng ưng ý, sẽ tiếp tục đồng hành trong các chuyến sau.',
             ];
 
             if ($defaultUser) {
                 $tours = Tour::all(['id', 'price', 'sale_price', 'start_date']);
                 foreach ($tours as $tour) {
-                    $hasReview = \Illuminate\Support\Facades\DB::table('reviews')
+                    $existingCount = \Illuminate\Support\Facades\DB::table('reviews')
                         ->join('orders', 'reviews.order_id', '=', 'orders.id')
                         ->where('orders.tour_id', $tour->id)
-                        ->exists();
+                        ->count();
 
-                    if (!$hasReview) {
-                        $numReviews = rand(2, 3);
-                        for ($i = 0; $i < $numReviews; $i++) {
+                    $targetCount = rand(20, 30);
+                    $need = $targetCount - $existingCount;
+
+                    if ($need > 0) {
+                        $unitPrice = ($tour->sale_price && $tour->sale_price > 0) ? $tour->sale_price : ($tour->price ?: 2500000);
+                        $orderId = \Illuminate\Support\Facades\DB::table('orders')->insertGetId([
+                            'user_id' => $defaultUser->id,
+                            'tour_id' => $tour->id,
+                            'name' => $defaultUser->name ?? 'Khách hàng Wanderlust',
+                            'email' => $defaultUser->email ?? 'guest@wanderlust.vn',
+                            'phone' => $defaultUser->phone ?: '0909123456',
+                            'address' => 'Hà Nội',
+                            'quantity' => rand(1, 3),
+                            'total_price' => $unitPrice,
+                            'status' => 3, // Hoàn thành
+                            'time' => $tour->start_date ?: now()->subDays(5)->toDateString(),
+                            'created_at' => now()->subDays(5),
+                            'updated_at' => now()->subDays(5),
+                        ]);
+
+                        $reviewsBatch = [];
+                        for ($i = 0; $i < $need; $i++) {
                             $u = $users->random();
-                            $unitPrice = ($tour->sale_price && $tour->sale_price > 0) ? $tour->sale_price : ($tour->price ?: 2500000);
-                            $daysAgo = rand(2, 25);
-
-                            $orderId = \Illuminate\Support\Facades\DB::table('orders')->insertGetId([
-                                'user_id' => $u->id,
-                                'tour_id' => $tour->id,
-                                'name' => $u->name ?? 'Khách hàng Wanderlust',
-                                'email' => $u->email ?? 'guest@wanderlust.vn',
-                                'phone' => $u->phone ?: '0909123456',
-                                'address' => 'Hà Nội',
-                                'quantity' => rand(1, 3),
-                                'total_price' => $unitPrice,
-                                'status' => 3, // Hoàn thành
-                                'time' => $tour->start_date ?: now()->subDays($daysAgo)->toDateString(),
-                                'created_at' => now()->subDays($daysAgo),
-                                'updated_at' => now()->subDays($daysAgo),
-                            ]);
-
-                            \Illuminate\Support\Facades\DB::table('reviews')->insert([
+                            $daysAgo = rand(1, 45);
+                            $reviewsBatch[] = [
                                 'user_id' => $u->id,
                                 'order_id' => $orderId,
-                                'rating' => rand(4, 5),
+                                'rating' => (rand(1, 10) <= 8) ? 5 : 4,
                                 'comment' => $sampleComments[array_rand($sampleComments)],
-                                'created_at' => now()->subDays(max(1, $daysAgo - 1)),
+                                'created_at' => now()->subDays($daysAgo)->subHours(rand(0, 23)),
                                 'updated_at' => now(),
-                            ]);
+                            ];
                         }
+                        \Illuminate\Support\Facades\DB::table('reviews')->insert($reviewsBatch);
                     }
                 }
             }
