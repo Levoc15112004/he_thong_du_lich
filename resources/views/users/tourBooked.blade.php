@@ -51,9 +51,9 @@
 
                                 <!-- ẢNH TOUR -->
                                 <div class="flex-shrink-0">
-                                    <a href="{{ route('user.tourDetail.index', $tour->id) }}" class="block group">
+                                    <a href="{{ $tour ? route('user.tourDetail.index', $tour->id) : '#' }}" class="block group">
                                         <img src="{{ $tour->image ?? 'https://placehold.co/150x150' }}"
-                                            alt="{{ $tour->name }}"
+                                            alt="{{ $tour->name ?? 'Tour không còn tồn tại' }}"
                                             class="w-full h-40 md:w-40 md:h-40 object-cover rounded-2xl border-2 border-indigo-100 group-hover:scale-105 transition-transform">
                                     </a>
                                 </div>
@@ -62,9 +62,9 @@
                                 <div class="flex-grow">
 
                                     <div class="flex justify-between items-start">
-                                        <a href="{{ route('user.tourDetail.index', $tour->id) }}" class="group">
+                                        <a href="{{ $tour ? route('user.tourDetail.index', $tour->id) : '#' }}" class="group">
                                             <h2 class="text-lg font-bold text-gray-800 group-hover:text-orange-600 transition-colors">
-                                                {{ $tour->name }}
+                                                {{ $tour->name ?? 'Tour không còn tồn tại' }}
                                             </h2>
                                         </a>
 
@@ -111,7 +111,7 @@
                                             <i data-lucide="calendar-check" class="w-4 h-4 mr-2 text-indigo-500"></i>
                                             Khởi hành:
                                             <span class="font-medium ml-1">
-                                                {{ date('d/m/Y', strtotime($order->time ?: $tour->start_date)) }}
+                                                {{ ($order->time ?: optional($tour)->start_date) ? date('d/m/Y', strtotime($order->time ?: optional($tour)->start_date)) : 'Chưa cập nhật' }}
                                             </span>
                                         </div>
 
