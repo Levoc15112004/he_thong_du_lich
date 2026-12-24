@@ -54,6 +54,7 @@ Route::middleware('checkAdmin')->prefix('admin')->group(function () {
 
     Route::get('/', [AdminController::class, 'home'])->name('admin.home');
     Route::post('reset-demo-data', [AdminController::class, 'resetDemoData'])->name('admin.demo.reset');
+    Route::get('auto-test', [AdminController::class, 'autoTest'])->name('admin.autotest');
     Route::resource('categories', CategoryController::class)->except(['show']);
     Route::post('categories/reorder', [CategoryController::class, 'reorder'])->name('categories.reorder');
 

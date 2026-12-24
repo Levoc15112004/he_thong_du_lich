@@ -38,15 +38,22 @@
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Tổng quan hệ thống</h1>
             <p class="text-xs text-slate-500 dark:text-slate-400">Số liệu doanh thu, đơn đặt tour và người dùng theo thời gian thực</p>
           </div>
-          <form action="{{ route('admin.demo.reset') }}" method="POST"
-                onsubmit="return confirm('Thao tác này sẽ xóa toàn bộ đơn đặt tour & đánh giá cũ và tạo lại 18 đơn đặt tour + 15 đánh giá mẫu sạch đẹp (giữ nguyên Admin và danh sách Tour). Bạn chắc chắn chứ?')">
-            @csrf
-            <button type="submit"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#863c20] hover:bg-[#a34c2a] text-white text-xs font-bold shadow-xs transition-colors">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Làm mới & Tạo dữ liệu mẫu</span>
-            </button>
-          </form>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.autotest') }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+              <i class="fa-solid fa-flask-vial"></i>
+              <span>Kiểm thử tự động (Auto Test)</span>
+            </a>
+            <form action="{{ route('admin.demo.reset') }}" method="POST"
+                  onsubmit="return confirm('Thao tác này sẽ xóa toàn bộ đơn đặt tour & đánh giá cũ và tạo lại dữ liệu mẫu sạch đẹp (giữ nguyên Admin và danh sách Tour). Bạn chắc chắn chứ?')">
+              @csrf
+              <button type="submit"
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#863c20] hover:bg-[#a34c2a] text-white text-xs font-bold shadow-xs transition-colors">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Làm mới & Tạo dữ liệu mẫu</span>
+              </button>
+            </form>
+          </div>
         </div>
 
         <!-- KPI Statistics Row: 4 Metric Cards -->

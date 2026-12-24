@@ -194,4 +194,12 @@ class AdminController extends Controller
             return redirect()->route('admin.home')->with('error', 'Lỗi khi làm mới dữ liệu: ' . $e->getMessage());
         }
     }
+
+    public function autoTest()
+    {
+        $sampleTour = \App\Models\Tour::where('status', 1)->orderByDesc('id')->first();
+        $sampleTourId = $sampleTour ? $sampleTour->id : 1;
+
+        return view('admins.auto_test', compact('sampleTourId'));
+    }
 }
